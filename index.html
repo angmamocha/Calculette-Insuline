@@ -30,12 +30,15 @@ nav button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 #v-conf input,#v-conf select{font-size:1.1rem}
 .duo{display:flex;gap:8px}.duo>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end}
 #mod{color:var(--accent);font-weight:700}
+#ask{margin-top:12px;text-align:center;font-weight:600}
+#ask .duo button{flex:1}
+.h{background:var(--card);border-radius:10px;padding:10px 12px;margin-top:8px}
 </style>
 </head>
 <body>
 <main>
 <h1>Dose de NovoRapid</h1>
-<nav><button data-v="calc">Calcul</button><button data-v="conf">Réglages</button><button data-v="expl">Explications</button></nav>
+<nav><button data-v="calc">Calcul</button><button data-v="conf">Réglages</button><button data-v="hist">Historique</button><button data-v="expl">Explications</button></nav>
 <p id="mod" hidden>Attention : les réglages diffèrent des valeurs de départ.</p>
 <div id="v-calc">
 <label for="repas">Repas</label>
@@ -53,6 +56,7 @@ nav button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 <div class="total">Dose totale à injecter<b id="df"></b>
 <p class="note" id="na"></p></div>
 </section>
+<div id="ask" hidden><div id="q"></div><div class="duo" id="on"><button id="oui">Oui, enregistrer</button><button id="non">Non</button></div></div>
 <button id="raz">Nouveau calcul</button>
 </div>
 <div id="v-conf" hidden><p class="note">À modifier uniquement sur consigne du médecin. Les réglages restent sur cet appareil.</p>
@@ -60,6 +64,7 @@ nav button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 <div id="err" role="alert" class="note"></div>
 <button id="save">Enregistrer</button><button id="def">Revenir aux valeurs de départ</button></div>
 <div id="v-expl" hidden></div>
+<div id="v-hist" hidden><button id="exp">Exporter (fichier CSV)</button><p class="note">L’historique reste sur cet appareil. Exportez-le régulièrement.</p><div id="liste"></div></div>
 <p class="note">Version d’essai, à faire valider par le diabétologue avant toute utilisation réelle.</p>
 </main>
 <script>
@@ -96,7 +101,7 @@ function appliquer(){
   manuel=false;calc();
 }
 function vue(v){
-  ["calc","conf","expl"].forEach(x=>$("v-"+x).hidden=x!==v);
+  ["calc","conf","hist","expl"].forEach(x=>$("v-"+x).hidden=x!==v);
   document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));
 }
 function garder(p,msg){
@@ -104,7 +109,7 @@ function garder(p,msg){
   try{localStorage.setItem("reglages",JSON.stringify(P))}catch(e){ok=false}
   appliquer();$("err").textContent=ok?msg:msg+" Mais impossible de les mémoriser sur cet appareil.";
 }
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{arme="";$("err").textContent="";appliquer();vue(b.dataset.v)});
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{const v=b.dataset.v;arme="";$("err").textContent="";if(v==="conf")appliquer();if(v==="hist")liste();vue(v)});
 $("save").onclick=()=>{
   const val=k=>{const t=$("c-"+k).value.trim().replace(",",".");return t===""?NaN:Number(t)};
   const p={r:[0,1,2,3].map(i=>val("r"+i)),h:[0,1,2,3,4].map(i=>val("h"+i)),max:val("max"),tr:val("tr"),uc:val("uc"),hypo:val("hypo"),ar:$("c-ar").value};
@@ -115,6 +120,50 @@ $("save").onclick=()=>{
 };
 $("def").onclick=()=>garder(copie(D),"Valeurs de départ rétablies.");
 
+let courant=null,traite="",H=[],lisible=true;
+function charger(){
+  try{const q=JSON.parse(localStorage.getItem("historique")||"[]");if(!Array.isArray(q))throw 0;H=q;lisible=true}catch(e){lisible=false}
+}
+const cle=c=>[c.repas,c.g,c.y,c.dose].join("|");
+function demander(){
+  $("ask").hidden=!courant;
+  if(!courant)return;
+  const fait=cle(courant)===traite;
+  $("on").hidden=fait;
+  if(!fait)$("q").textContent="Enregistrer ce calcul ?";
+}
+function liste(){
+  charger();
+  $("exp").disabled=!H.length;
+  const l=$("liste");l.textContent=lisible?(H.length?"":"Aucun calcul enregistré."):"Impossible de lire l’historique sur cet appareil.";
+  [...H].reverse().forEach(e=>{
+    const d=document.createElement("div");d.className="h";
+    const t=document.createElement("b");t.textContent=e.date+" à "+e.heure+", "+e.repas+" : "+u(e.dose);
+    const x=document.createElement("div");x.className="note";
+    x.textContent=nb(e.g)+" g, glycémie "+e.y+" mg/dL, repas "+u(e.dr)+", correction "+u(e.corr);
+    d.append(t,x);l.append(d);
+  });
+}
+$("oui").onclick=()=>{
+  const vu=courant&&cle(courant);calc();
+  if(!courant||cle(courant)!==vu)return;
+  charger();
+  const n=new Date();
+  const e={date:n.toLocaleDateString("fr-FR"),heure:n.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}),...courant};
+  let ok=lisible;
+  if(ok)try{localStorage.setItem("historique",JSON.stringify([...H,e]))}catch(x){ok=false}
+  if(ok){traite=cle(courant);demander();$("q").textContent="Enregistré le "+e.date+" à "+e.heure+"."}
+  else $("q").textContent="Échec : ce calcul n’a PAS été enregistré.";
+};
+$("non").onclick=()=>{if(courant){traite=cle(courant);demander();$("q").textContent="Calcul non enregistré."}};
+$("exp").onclick=async()=>{
+  charger();
+  const c=v=>typeof v==="number"?String(v).replace(".",",").replace(/(,\d\d)\d+/,"$1"):v;
+  const csv="\ufeff"+[["Date","Heure","Repas","Glucides (g)","Glycémie (mg/dL)","Dose repas (U)","Correction (U)","Dose totale arrondie (U)"],...H.map(e=>[e.date,e.heure,e.repas,e.g,e.y,e.dr,e.corr,e.dose].map(c))].map(r=>r.join(";")).join("\r\n");
+  const f=new File([csv],"historique-insuline.csv",{type:"text/csv"});
+  if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==="AbortError")return}}
+  const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();
+};
 function calc(){
   const h=new Date().getHours(),auto=R.findIndex(x=>h>=x.d&&h<x.f);
   if(!manuel)$("repas").value=auto<0?"":auto;
@@ -131,7 +180,7 @@ function calc(){
   $("alerte").textContent=msg;$("alerte").hidden=!msg;
   const ok=x&&okG&&okY;
   $("res").hidden=!ok;
-  if(!ok)return;
+  if(!ok){courant=null;traite="";demander();return}
   const repas=g/x.r;
   const corr=y>P.max?Math.ceil((y-P.max)/P.tr)*P.uc:0;
   const total=repas+corr;
@@ -139,7 +188,11 @@ function calc(){
   $("dr").textContent=u(repas);
   $("dc").textContent=corr?"+ "+u(corr):"Aucune";
   $("dt").textContent=u(total);
-  $("df").textContent=u((P.ar==="sup"?Math.ceil(total*2-1e-9):P.ar==="inf"?Math.floor(total*2+1e-9):Math.round(total*2))/2);
+  const dose=(P.ar==="sup"?Math.ceil(total*2-1e-9):P.ar==="inf"?Math.floor(total*2+1e-9):Math.round(total*2))/2;
+  $("df").textContent=u(dose);
+  const avant=courant&&cle(courant);
+  courant={repas:x.n,g,y,dr:repas,corr,dose};
+  if(avant!==cle(courant))demander();
 }
 function raz(){manuel=false;$("glu").value="";$("gly").value="";calc()}
 $("repas").onchange=()=>{manuel=$("repas").value!=="";calc()};
