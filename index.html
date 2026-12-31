@@ -42,6 +42,7 @@ header svg{display:block;margin:auto}
 header button{width:44px;height:44px;flex:none;margin:0;padding:0;border-radius:50%;font:italic 700 1.3rem Georgia,serif}
 header button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 h2{font-size:1.1rem;margin:20px 0 6px}
+#s-mod{width:auto;margin:0 0 0 12px;padding:8px;border:0;text-decoration:underline}
 </style>
 </head>
 <body>
@@ -71,11 +72,11 @@ h2{font-size:1.1rem;margin:20px 0 6px}
 <div id="v-conf" hidden><p class="note">À modifier uniquement sur consigne du médecin. Les réglages restent sur cet appareil.</p>
 <div id="champs"></div>
 <div id="err" role="alert" class="note"></div>
-<details><summary>Partage de l’historique</summary><label for="s-nom">Prénom sur ce téléphone</label><input id="s-nom" autocomplete="off"><label for="s-url">Adresse du service Google</label><input id="s-url" autocomplete="off"><label for="s-code">Code familial</label><input id="s-code" type="password"><button id="s-ok">Activer le partage</button><p class="note" id="s-msg" role="status"></p></details>
+<details><summary>Partage de l’historique</summary><p id="s-actif" hidden><b>Partage activé ✓</b> <button id="s-mod">Modifier</button></p><div id="s-form"><label for="s-nom">Prénom sur ce téléphone</label><input id="s-nom" autocomplete="off"><label for="s-url">Adresse du service Google</label><input id="s-url" autocomplete="off"><label for="s-code">Code familial</label><input id="s-code" type="password"><button id="s-ok">Activer le partage</button></div><p class="note" id="s-msg" role="status"></p></details>
 <button id="save">Enregistrer</button><button id="def">Revenir aux valeurs de départ</button></div>
 <div id="v-expl" hidden></div>
 <div id="v-hist" hidden><button id="exp">Exporter (fichier CSV)</button><p class="note" id="etat" role="status"></p><div id="liste"></div></div>
-<p class="note">Version 4.2. Version d’essai, à faire valider par le diabétologue avant toute utilisation réelle.</p>
+<p class="note">Version 4.3. Version d’essai, à faire valider par le diabétologue avant toute utilisation réelle.</p>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -85,6 +86,7 @@ let manuel=false,parti=0,arme="";
 const D={r:[4,5,6,5.5],h:[6,11,15,18,22],max:150,tr:50,uc:1,hypo:100,ar:"sup"};
 const N=["Petit déjeuner","Repas du midi","Goûter","Repas du soir"];
 const VERSIONS=[
+ ["4.3","31/12/2026","Partage : « Partage activé » s’affiche quand les informations sont enregistrées, avec un bouton Modifier."],
  ["4.2","31/12/2026","La calculette est l’écran principal ; historique et réglages s’ouvrent par des icônes en haut."],
  ["4.1","31/12/2026","Partage : message d’erreur détaillé et meilleure compatibilité."],
  ["4.0","31/12/2026","Historique partagé entre téléphones, avec le prénom et rattrapage hors connexion."],
@@ -148,7 +150,14 @@ let S={},enCours=false,statut="";
 const lit=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const ecrit=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
 S=lit("partage",{});
+let edition=false;
+function partage(){
+  const actif=!!S.url&&!edition&&!statut.startsWith("Code familial refusé");
+  $("s-form").hidden=actif;$("s-actif").hidden=!actif;
+  if(actif)$("s-msg").textContent=statut;
+}
 function etat(){
+  partage();
   const n=lit("file",[]).length;
   $("etat").textContent=!S.url?"Partage non activé : historique de ce téléphone seulement.":(statut||"Pas encore synchronisé.")+(n?" "+n+" modification(s) en attente d’envoi.":"");
 }
@@ -178,11 +187,13 @@ const enfiler=o=>{ecrit("file",[...lit("file",[]),o]);sync()};
 $("s-ok").onclick=()=>{
   const n={nom:$("s-nom").value.replace(/[^\p{L} -]/gu,"").trim(),url:$("s-url").value.trim(),code:$("s-code").value.trim()};
   if(!n.nom||!n.code||!n.url.startsWith("https://script.google.com/")){$("s-msg").textContent="Remplissez les trois champs (adresse commençant par https://script.google.com/).";return}
-  S=n;statut="";
+  S=n;statut="";edition=false;
   try{ecrit("partage",S)}catch(e){$("s-msg").textContent="Impossible de mémoriser sur ce téléphone.";return}
   $("s-msg").textContent="Connexion en cours…";
   sync().then(()=>$("s-msg").textContent=statut);
 };
+$("s-mod").onclick=()=>{edition=true;$("s-msg").textContent="";partage()};
+partage();
 addEventListener("online",sync);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync()});
 setInterval(sync,60000);
