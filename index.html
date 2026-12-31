@@ -71,10 +71,11 @@ h2{font-size:1.1rem;margin:20px 0 6px}
 <div id="v-conf" hidden><p class="note">À modifier uniquement sur consigne du médecin. Les réglages restent sur cet appareil.</p>
 <div id="champs"></div>
 <div id="err" role="alert" class="note"></div>
+<details><summary>Partage de l’historique</summary><label for="s-nom">Prénom sur ce téléphone</label><input id="s-nom" autocomplete="off"><label for="s-url">Adresse du service Google</label><input id="s-url" autocomplete="off"><label for="s-code">Code familial</label><input id="s-code" type="password"><button id="s-ok">Activer le partage</button><p class="note" id="s-msg" role="status"></p></details>
 <button id="save">Enregistrer</button><button id="def">Revenir aux valeurs de départ</button></div>
 <div id="v-expl" hidden></div>
-<div id="v-hist" hidden><button id="exp">Exporter (fichier CSV)</button><p class="note">L’historique reste sur cet appareil. Exportez-le régulièrement.</p><div id="liste"></div></div>
-<p class="note">Version 3.0. Version d’essai, à faire valider par le diabétologue avant toute utilisation réelle.</p>
+<div id="v-hist" hidden><button id="exp">Exporter (fichier CSV)</button><p class="note" id="etat" role="status"></p><div id="liste"></div></div>
+<p class="note">Version 4.0. Version d’essai, à faire valider par le diabétologue avant toute utilisation réelle.</p>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -84,6 +85,7 @@ let manuel=false,parti=0,arme="";
 const D={r:[4,5,6,5.5],h:[6,11,15,18,22],max:150,tr:50,uc:1,hypo:100,ar:"sup"};
 const N=["Petit déjeuner","Repas du midi","Goûter","Repas du soir"];
 const VERSIONS=[
+ ["4.0","31/12/2026","Historique partagé entre téléphones, avec le prénom et rattrapage hors connexion."],
  ["3.0","31/12/2026","Bouton d’information avec mode d’emploi et journal des versions."],
  ["2.2","31/12/2026","Réglages simplifiés."],
  ["2.1","31/12/2026","Suppression d’une ligne de l’historique."],
@@ -113,7 +115,7 @@ function appliquer(){
   $("mod").hidden=JSON.stringify(P)===JSON.stringify(D);
   $("na").textContent="Arrondie "+AR[P.ar]+".";
   const m=P.max,t=P.tr;
-  $("v-expl").innerHTML=`<h2>Mode d’emploi</h2><p>Le repas est choisi selon l’heure. Saisissez les glucides et la glycémie, vérifiez la dose, puis choisissez d’enregistrer ou non le calcul.</p><p>L’historique et les réglages restent sur ce téléphone. Un calcul enregistré ne prouve pas que l’injection a été faite.</p><h2>Dose du repas</h2><p>Glucides ÷ nombre de grammes couverts par 1 U.</p>`+R.map(x=>`<div class="ligne"><span>${x.n}, de ${x.d} h à ${x.f} h</span><b>1 U / ${nb(x.r)} g</b></div>`).join("")+
+  $("v-expl").innerHTML=`<h2>Mode d’emploi</h2><p>Le repas est choisi selon l’heure. Saisissez les glucides et la glycémie, vérifiez la dose, puis choisissez d’enregistrer ou non le calcul.</p><p>Les réglages restent sur ce téléphone. L’historique est commun si le partage est activé ; sans connexion, l’envoi se fait quand elle revient et que l’appli est ouverte. Un calcul enregistré ne prouve pas que l’injection a été faite.</p><h2>Dose du repas</h2><p>Glucides ÷ nombre de grammes couverts par 1 U.</p>`+R.map(x=>`<div class="ligne"><span>${x.n}, de ${x.d} h à ${x.f} h</span><b>1 U / ${nb(x.r)} g</b></div>`).join("")+
   `<h2>Correction</h2><p>Cible : ${P.hypo} à ${m} mg/dL. Au-dessus, on ajoute ${u(P.uc)} par tranche de ${t} mg/dL commencée.</p>`+[0,1,2,3].map(i=>`<div class="ligne"><span>${m+i*t+1} à ${m+(i+1)*t}</span><b>+ ${u((i+1)*P.uc)}</b></div>`).join("")+
   `<p>Et ainsi de suite.</p><h2>Total</h2><p>Dose du repas + correction, arrondie ${AR[P.ar]} (stylo par 0,5 U).</p><h2>Hypoglycémie</h2><p>Sous ${P.hypo} mg/dL : resucrer selon le protocole. L’appli ne retire aucune unité et ne gère pas l’hypo.</p>`+"<details><summary>Versions</summary>"+VERSIONS.map(([v,d,t])=>`<p><b>Version ${v}</b>, ${d}<br>${t}</p>`).join("")+"</details>";
   manuel=false;calc();
@@ -127,7 +129,7 @@ function garder(p,msg){
   try{localStorage.setItem("reglages",JSON.stringify(P))}catch(e){ok=false}
   appliquer();$("err").textContent=ok?msg:msg+" Mais impossible de les mémoriser sur cet appareil.";
 }
-document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{const v=b.dataset.v;arme="";$("err").textContent="";if(v==="conf")appliquer();if(v==="hist")liste();vue(v)});
+document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{const v=b.dataset.v;arme="";$("err").textContent="";if(v==="conf")appliquer();if(v==="hist"){liste();etat();sync()}vue(v)});
 $("save").onclick=()=>{
   const val=k=>{const t=$("c-"+k).value.trim().replace(",",".");return t===""?NaN:Number(t)};
   const p={r:[0,1,2,3].map(i=>val("r"+i)),h:[0,1,2,3,4].map(i=>val("h"+i)),max:val("max"),tr:val("tr"),uc:val("uc"),hypo:val("hypo"),ar:$("c-ar").value};
@@ -139,6 +141,47 @@ $("save").onclick=()=>{
 $("def").onclick=()=>garder(copie(D),"Valeurs de départ rétablies.");
 
 let courant=null,traite="",H=[],lisible=true;
+let S={},enCours=false,statut="";
+const lit=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const ecrit=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+S=lit("partage",{});
+function etat(){
+  const n=lit("file",[]).length;
+  $("etat").textContent=!S.url?"Partage non activé : historique de ce téléphone seulement.":(statut||"Pas encore synchronisé.")+(n?" "+n+" modification(s) en attente d’envoi.":"");
+}
+async function sync(){
+  if(!S.url||enCours){etat();return}
+  enCours=true;
+  try{
+    const ops=lit("file",[]);
+    const r=await fetch(S.url,{method:"POST",body:JSON.stringify({code:S.code,ops}),signal:AbortSignal.timeout(20000)});
+    const j=await r.json();
+    if(!j.ok)statut="Code familial refusé : historique NON partagé.";
+    else{
+      const reste=lit("file",[]).slice(ops.length);
+      let L=[...lit("historique",[]).filter(e=>!e.id),...j.rows];
+      reste.forEach(o=>{L=L.filter(e=>e.id!==o.id);if(o.t==="add")L.push(o.e)});
+      L.sort((a,b)=>(a.ts||0)-(b.ts||0));
+      ecrit("historique",L);ecrit("file",reste);
+      statut="Synchronisé le "+new Date().toLocaleString("fr-FR")+".";
+    }
+  }catch(e){statut="Pas de connexion au service : la liste peut être incomplète."}
+  enCours=false;etat();
+  if(!$("v-hist").hidden)liste();
+}
+const enfiler=o=>{ecrit("file",[...lit("file",[]),o]);sync()};
+["s-nom","s-url","s-code"].forEach(i=>$(i).value=S[i.slice(2)]||"");
+$("s-ok").onclick=()=>{
+  const n={nom:$("s-nom").value.replace(/[^\p{L} -]/gu,"").trim(),url:$("s-url").value.trim(),code:$("s-code").value.trim()};
+  if(!n.nom||!n.code||!n.url.startsWith("https://script.google.com/")){$("s-msg").textContent="Remplissez les trois champs (adresse commençant par https://script.google.com/).";return}
+  S=n;statut="";
+  try{ecrit("partage",S)}catch(e){$("s-msg").textContent="Impossible de mémoriser sur ce téléphone.";return}
+  $("s-msg").textContent="Connexion en cours…";
+  sync().then(()=>$("s-msg").textContent=statut);
+};
+addEventListener("online",sync);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync()});
+setInterval(sync,60000);
 function charger(){
   try{const q=JSON.parse(localStorage.getItem("historique")||"[]");if(!Array.isArray(q))throw 0;H=q;lisible=true}catch(e){lisible=false}
 }
@@ -156,7 +199,7 @@ function liste(){
   const l=$("liste");l.textContent=lisible?(H.length?"":"Aucun calcul enregistré."):"Impossible de lire l’historique sur cet appareil.";
   [...H].reverse().forEach(e=>{
     const d=document.createElement("div");d.className="h";
-    const t=document.createElement("b");t.textContent=e.date+" à "+e.heure+", "+e.repas+" : "+u(e.dose);
+    const t=document.createElement("b");t.textContent=e.date+" à "+e.heure+", "+e.repas+" : "+u(e.dose)+(e.qui?" ("+e.qui+")":"");
     const x=document.createElement("div");x.className="note";
     x.textContent=nb(e.g)+" g, glycémie "+e.y+" mg/dL, repas "+u(e.dr)+", correction "+u(e.corr);
     const s=document.createElement("button");s.textContent="Supprimer";
@@ -167,6 +210,7 @@ function liste(){
       if(!lisible||i<0){liste();return}
       H.splice(i,1);
       try{localStorage.setItem("historique",JSON.stringify(H))}catch(err){s.textContent="Échec : ligne non supprimée";return}
+      if(e.id)try{enfiler({t:"del",id:e.id})}catch(err){}
       traite="";demander();liste();
     };
     d.append(t,x,s);l.append(d);
@@ -177,17 +221,17 @@ $("oui").onclick=()=>{
   if(!courant||cle(courant)!==vu)return;
   charger();
   const n=new Date();
-  const e={date:n.toLocaleDateString("fr-FR"),heure:n.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}),...courant};
+  const e={date:n.toLocaleDateString("fr-FR"),heure:n.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}),...courant,id:Date.now().toString(36)+Math.random().toString(36).slice(2),ts:n.getTime(),qui:S.nom||""};
   let ok=lisible;
   if(ok)try{localStorage.setItem("historique",JSON.stringify([...H,e]))}catch(x){ok=false}
-  if(ok){traite=cle(courant);demander();$("q").textContent="Enregistré le "+e.date+" à "+e.heure+"."}
+  if(ok){try{enfiler({t:"add",id:e.id,e})}catch(x){}traite=cle(courant);demander();$("q").textContent="Enregistré le "+e.date+" à "+e.heure+"."}
   else $("q").textContent="Échec : ce calcul n’a PAS été enregistré.";
 };
 $("non").onclick=()=>{if(courant){traite=cle(courant);demander();$("q").textContent="Calcul non enregistré."}};
 $("exp").onclick=async()=>{
   charger();
   const c=v=>typeof v==="number"?String(v).replace(".",",").replace(/(,\d\d)\d+/,"$1"):v;
-  const csv="\ufeff"+[["Date","Heure","Repas","Glucides (g)","Glycémie (mg/dL)","Dose repas (U)","Correction (U)","Dose totale arrondie (U)"],...H.map(e=>[e.date,e.heure,e.repas,e.g,e.y,e.dr,e.corr,e.dose].map(c))].map(r=>r.join(";")).join("\r\n");
+  const csv="\ufeff"+[["Date","Heure","Repas","Glucides (g)","Glycémie (mg/dL)","Dose repas (U)","Correction (U)","Dose totale arrondie (U)","Qui"],...H.map(e=>[e.date,e.heure,e.repas,e.g,e.y,e.dr,e.corr,e.dose,e.qui||""].map(c))].map(r=>r.join(";")).join("\r\n");
   const f=new File([csv],"historique-insuline.csv",{type:"text/csv"});
   if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==="AbortError")return}}
   const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();
@@ -231,7 +275,7 @@ document.addEventListener("visibilitychange",()=>{
   else if(parti&&Date.now()-parti>600000)raz();else calc();
 });
 setInterval(calc,20000);
-appliquer();vue("calc");raz();
+appliquer();vue("calc");raz();sync();
 </script>
 </body>
 </html>
