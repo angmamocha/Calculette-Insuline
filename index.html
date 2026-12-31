@@ -115,7 +115,7 @@ function appliquer(){
   const m=P.max,t=P.tr;
   $("v-expl").innerHTML=`<h2>Mode d’emploi</h2><p>Le repas est choisi selon l’heure. Saisissez les glucides et la glycémie, vérifiez la dose, puis choisissez d’enregistrer ou non le calcul.</p><p>L’historique et les réglages restent sur ce téléphone. Un calcul enregistré ne prouve pas que l’injection a été faite.</p><h2>Dose du repas</h2><p>Glucides ÷ nombre de grammes couverts par 1 U.</p>`+R.map(x=>`<div class="ligne"><span>${x.n}, de ${x.d} h à ${x.f} h</span><b>1 U / ${nb(x.r)} g</b></div>`).join("")+
   `<h2>Correction</h2><p>Cible : ${P.hypo} à ${m} mg/dL. Au-dessus, on ajoute ${u(P.uc)} par tranche de ${t} mg/dL commencée.</p>`+[0,1,2,3].map(i=>`<div class="ligne"><span>${m+i*t+1} à ${m+(i+1)*t}</span><b>+ ${u((i+1)*P.uc)}</b></div>`).join("")+
-  `<p>Et ainsi de suite.</p><h2>Total</h2><p>Dose du repas + correction, arrondie ${AR[P.ar]} (stylo par 0,5 U).</p><h2>Hypoglycémie</h2><p>Sous ${P.hypo} mg/dL : resucrer selon le protocole. L’appli ne retire aucune unité et ne gère pas l’hypo.</p>`+"<h2>Versions</h2>"+VERSIONS.map(([v,d,t])=>`<p><b>Version ${v}</b>, ${d}<br>${t}</p>`).join("");
+  `<p>Et ainsi de suite.</p><h2>Total</h2><p>Dose du repas + correction, arrondie ${AR[P.ar]} (stylo par 0,5 U).</p><h2>Hypoglycémie</h2><p>Sous ${P.hypo} mg/dL : resucrer selon le protocole. L’appli ne retire aucune unité et ne gère pas l’hypo.</p>`+"<details><summary>Versions</summary>"+VERSIONS.map(([v,d,t])=>`<p><b>Version ${v}</b>, ${d}<br>${t}</p>`).join("")+"</details>";
   manuel=false;calc();
 }
 function vue(v){
