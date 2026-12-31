@@ -25,8 +25,7 @@ input{font-size:2rem;font-weight:700}
 .total b{display:block;font-size:4.2rem;line-height:1.1;color:var(--accent);font-variant-numeric:tabular-nums}
 button{width:100%;margin-top:16px;font:inherit;font-weight:600;padding:12px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink)}
 [hidden]{display:none!important}
-nav{display:flex;gap:6px}nav button{margin:0;padding:8px 4px;font-size:.95rem}
-nav button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#retour{margin:0 0 8px}
 #v-conf input,#v-conf select{font-size:1.1rem}
 .duo{display:flex;gap:8px}.duo>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end}
 #mod{color:var(--accent);font-weight:700}
@@ -38,7 +37,8 @@ nav button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .grille>span{color:var(--soft);font-size:.9rem}.grille b{font-size:.95rem}
 #v-conf input{padding:8px;min-width:0}
 summary{margin-top:16px;font-weight:600;cursor:pointer;padding:8px 0}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}header h1{margin:0}
+header{display:flex;align-items:center;gap:8px;margin-bottom:14px}header h1{margin:0 auto 0 0}
+header svg{display:block;margin:auto}
 header button{width:44px;height:44px;flex:none;margin:0;padding:0;border-radius:50%;font:italic 700 1.3rem Georgia,serif}
 header button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 h2{font-size:1.1rem;margin:20px 0 6px}
@@ -46,8 +46,8 @@ h2{font-size:1.1rem;margin:20px 0 6px}
 </head>
 <body>
 <main>
-<header><h1>Dose de NovoRapid</h1><button data-v="expl" aria-label="Informations et versions">i</button></header>
-<nav><button data-v="calc">Calcul</button><button data-v="conf">Réglages</button><button data-v="hist">Historique</button></nav>
+<header><h1>Dose de NovoRapid</h1><button data-v="expl" aria-label="Informations et versions">i</button><button data-v="hist" aria-label="Historique"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></button><button data-v="conf" aria-label="Réglages"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.04 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.04H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.56-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1.04-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.04 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.56 1.04H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51.96z"/></svg></button></header>
+<button id="retour" data-v="calc" hidden>Retour à la calculette</button>
 <p id="mod" hidden>Attention : les réglages diffèrent des valeurs de départ.</p>
 <div id="v-calc">
 <label for="repas">Repas</label>
@@ -75,7 +75,7 @@ h2{font-size:1.1rem;margin:20px 0 6px}
 <button id="save">Enregistrer</button><button id="def">Revenir aux valeurs de départ</button></div>
 <div id="v-expl" hidden></div>
 <div id="v-hist" hidden><button id="exp">Exporter (fichier CSV)</button><p class="note" id="etat" role="status"></p><div id="liste"></div></div>
-<p class="note">Version 4.1. Version d’essai, à faire valider par le diabétologue avant toute utilisation réelle.</p>
+<p class="note">Version 4.2. Version d’essai, à faire valider par le diabétologue avant toute utilisation réelle.</p>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -85,6 +85,7 @@ let manuel=false,parti=0,arme="";
 const D={r:[4,5,6,5.5],h:[6,11,15,18,22],max:150,tr:50,uc:1,hypo:100,ar:"sup"};
 const N=["Petit déjeuner","Repas du midi","Goûter","Repas du soir"];
 const VERSIONS=[
+ ["4.2","31/12/2026","La calculette est l’écran principal ; historique et réglages s’ouvrent par des icônes en haut."],
  ["4.1","31/12/2026","Partage : message d’erreur détaillé et meilleure compatibilité."],
  ["4.0","31/12/2026","Historique partagé entre téléphones, avec le prénom et rattrapage hors connexion."],
  ["3.0","31/12/2026","Bouton d’information avec mode d’emploi et journal des versions."],
@@ -123,14 +124,15 @@ function appliquer(){
 }
 function vue(v){
   ["calc","conf","hist","expl"].forEach(x=>$("v-"+x).hidden=x!==v);
-  document.querySelectorAll("[data-v]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));
+  document.querySelectorAll("header [data-v]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));
+  $("retour").hidden=v==="calc";
 }
 function garder(p,msg){
   P=p;arme="";let ok=true;
   try{localStorage.setItem("reglages",JSON.stringify(P))}catch(e){ok=false}
   appliquer();$("err").textContent=ok?msg:msg+" Mais impossible de les mémoriser sur cet appareil.";
 }
-document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{const v=b.dataset.v;arme="";$("err").textContent="";if(v==="conf")appliquer();if(v==="hist"){liste();etat();sync()}vue(v)});
+document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{const v=b.getAttribute("aria-pressed")==="true"?"calc":b.dataset.v;arme="";$("err").textContent="";if(v==="conf")appliquer();if(v==="hist"){liste();etat();sync()}vue(v)});
 $("save").onclick=()=>{
   const val=k=>{const t=$("c-"+k).value.trim().replace(",",".");return t===""?NaN:Number(t)};
   const p={r:[0,1,2,3].map(i=>val("r"+i)),h:[0,1,2,3,4].map(i=>val("h"+i)),max:val("max"),tr:val("tr"),uc:val("uc"),hypo:val("hypo"),ar:$("c-ar").value};
@@ -242,7 +244,7 @@ function calc(){
   const h=new Date().getHours(),auto=R.findIndex(x=>h>=x.d&&h<x.f);
   if(!manuel)$("repas").value=auto<0?"":auto;
   const i=$("repas").value,x=R[i];
-  $("info").textContent=!manuel?(auto<0?"Hors des horaires du protocole : choisissez le repas.":"Choisi selon l’heure."):(+i===auto?"Choisi à la main.":"Attention : choisi à la main, différent de l’heure actuelle.");
+  $("info").textContent=!manuel?(auto<0?"Hors des horaires du protocole : choisissez le repas.":""):(+i===auto?"Choisi à la main.":"Attention : choisi à la main, différent de l’heure actuelle.");
   const sg=$("glu").value.trim().replace(",","."),sy=$("gly").value.trim();
   const g=Number(sg),y=Number(sy);
   const okG=/^\d+(\.\d+)?$/.test(sg)&&g>0&&g<=300;
