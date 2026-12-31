@@ -75,7 +75,7 @@ h2{font-size:1.1rem;margin:20px 0 6px}
 <button id="save">Enregistrer</button><button id="def">Revenir aux valeurs de départ</button></div>
 <div id="v-expl" hidden></div>
 <div id="v-hist" hidden><button id="exp">Exporter (fichier CSV)</button><p class="note" id="etat" role="status"></p><div id="liste"></div></div>
-<p class="note">Version 4.0. Version d’essai, à faire valider par le diabétologue avant toute utilisation réelle.</p>
+<p class="note">Version 4.1. Version d’essai, à faire valider par le diabétologue avant toute utilisation réelle.</p>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -85,6 +85,7 @@ let manuel=false,parti=0,arme="";
 const D={r:[4,5,6,5.5],h:[6,11,15,18,22],max:150,tr:50,uc:1,hypo:100,ar:"sup"};
 const N=["Petit déjeuner","Repas du midi","Goûter","Repas du soir"];
 const VERSIONS=[
+ ["4.1","31/12/2026","Partage : message d’erreur détaillé et meilleure compatibilité."],
  ["4.0","31/12/2026","Historique partagé entre téléphones, avec le prénom et rattrapage hors connexion."],
  ["3.0","31/12/2026","Bouton d’information avec mode d’emploi et journal des versions."],
  ["2.2","31/12/2026","Réglages simplifiés."],
@@ -152,9 +153,10 @@ function etat(){
 async function sync(){
   if(!S.url||enCours){etat();return}
   enCours=true;
+  const c=new AbortController(),minuteur=setTimeout(()=>c.abort(),20000);
   try{
     const ops=lit("file",[]);
-    const r=await fetch(S.url,{method:"POST",body:JSON.stringify({code:S.code,ops}),signal:AbortSignal.timeout(20000)});
+    const r=await fetch(S.url,{method:"POST",body:JSON.stringify({code:S.code,ops}),signal:c.signal});
     const j=await r.json();
     if(!j.ok)statut="Code familial refusé : historique NON partagé.";
     else{
@@ -165,8 +167,8 @@ async function sync(){
       ecrit("historique",L);ecrit("file",reste);
       statut="Synchronisé le "+new Date().toLocaleString("fr-FR")+".";
     }
-  }catch(e){statut="Pas de connexion au service : la liste peut être incomplète."}
-  enCours=false;etat();
+  }catch(e){statut="Pas de connexion au service : la liste peut être incomplète. (Détail : "+(e&&e.name)+", "+(e&&e.message)+")"}
+  clearTimeout(minuteur);enCours=false;etat();
   if(!$("v-hist").hidden)liste();
 }
 const enfiler=o=>{ecrit("file",[...lit("file",[]),o]);sync()};
