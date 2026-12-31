@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dose NovoRapid</title>
+<meta name="claude:search" content="Calculette familiale de dose d’insuline rapide pour un repas, à partir des glucides et de la glycémie. On saisit deux nombres et la page affiche la dose du repas, la correction et le total.">
+<style>
+:root{--bg:#eef4f6;--card:#fff;--ink:#102a37;--soft:#4d6773;--line:#c5d6dc;--accent:#d9560b;--warn-bg:#ffe3de;--warn:#8c1d0b;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1d25;--card:#172d38;--ink:#eaf4f7;--soft:#a3bcc6;--line:#33505d;--accent:#ff9452;--warn-bg:#4a1c14;--warn:#ffd0c7;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1d25;--card:#172d38;--ink:#eaf4f7;--soft:#a3bcc6;--line:#33505d;--accent:#ff9452;--warn-bg:#4a1c14;--warn:#ffd0c7;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,sans-serif}
+main{max-width:460px;margin:auto;padding:20px 16px 32px}
+h1{font-size:1.4rem;margin:0 0 14px}
+label{display:block;font-weight:600;margin:14px 0 4px}
+input,select{width:100%;font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:10px;padding:10px 12px}
+input{font-size:2rem;font-weight:700}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.note{color:var(--soft);font-size:.9rem;margin:4px 0}
+#alerte{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:12px 14px;margin-top:16px;font-weight:600}
+#res{background:var(--card);border-radius:14px;padding:16px;margin-top:16px}
+.ligne{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}
+.total{text-align:center;margin-top:12px}
+.total b{display:block;font-size:4.2rem;line-height:1.1;color:var(--accent);font-variant-numeric:tabular-nums}
+button{width:100%;margin-top:16px;font:inherit;font-weight:600;padding:12px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink)}
+[hidden]{display:none!important}
+nav{display:flex;gap:6px}nav button{margin:0;padding:8px 4px;font-size:.95rem}
+nav button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#v-conf input,#v-conf select{font-size:1.1rem}
+.duo{display:flex;gap:8px}.duo>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end}
+#mod{color:var(--accent);font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<h1>Dose de NovoRapid</h1>
+<nav><button data-v="calc">Calcul</button><button data-v="conf">Réglages</button><button data-v="expl">Explications</button></nav>
+<p id="mod" hidden>Attention : les réglages diffèrent des valeurs de départ.</p>
+<div id="v-calc">
+<label for="repas">Repas</label>
+<select id="repas"></select>
+<p class="note" id="info"></p>
+<label for="glu">Glucides du repas (g)</label>
+<input id="glu" inputmode="decimal" autocomplete="off">
+<label for="gly">Glycémie avant le repas (mg/dL)</label>
+<input id="gly" inputmode="numeric" autocomplete="off">
+<div id="alerte" role="alert" hidden></div>
+<section id="res" aria-live="polite" hidden>
+<div class="ligne"><span id="lr"></span><b id="dr"></b></div>
+<div class="ligne"><span>Correction</span><b id="dc"></b></div>
+<div class="ligne"><span>Total avant arrondi</span><b id="dt"></b></div>
+<div class="total">Dose totale à injecter<b id="df"></b>
+<p class="note" id="na"></p></div>
+</section>
+<button id="raz">Nouveau calcul</button>
+</div>
+<div id="v-conf" hidden><p class="note">À modifier uniquement sur consigne du médecin. Les réglages restent sur cet appareil.</p>
+<div id="champs"></div>
+<div id="err" role="alert" class="note"></div>
+<button id="save">Enregistrer</button><button id="def">Revenir aux valeurs de départ</button></div>
+<div id="v-expl" hidden></div>
+<p class="note">Version d’essai, à faire valider par le diabétologue avant toute utilisation réelle.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const nb=v=>v.toLocaleString("fr-FR",{maximumFractionDigits:2});
+const u=v=>nb(v)+" U";
+let manuel=false,parti=0,arme="";
+const D={r:[4,5,6,5.5],h:[6,11,15,18,22],max:150,tr:50,uc:1,hypo:100,ar:"sup"};
+const N=["Petit déjeuner","Repas du midi","Goûter","Repas du soir"];
+const AR={sup:"au 0,5 supérieur",pres:"au 0,5 le plus proche",inf:"au 0,5 inférieur"};
+const copie=o=>JSON.parse(JSON.stringify(o));
+function valide(p){
+  const dans=(v,a,b)=>typeof v==="number"&&v>=a&&v<=b;
+  return p&&p.r?.length===4&&p.r.every(v=>dans(v,1,50))&&p.h?.length===5&&p.h.every((v,i)=>Number.isInteger(v)&&dans(v,0,24)&&(!i||v>p.h[i-1]))&&dans(p.hypo,60,120)&&dans(p.max,p.hypo,250)&&dans(p.tr,10,150)&&dans(p.uc,.5,5)&&!!AR[p.ar];
+}
+let P=copie(D),R=[];
+try{const q=JSON.parse(localStorage.getItem("reglages"));if(valide(q))P=q}catch(e){}
+const champs=[...N.flatMap((n,i)=>[["h"+i,n+" : début (heure)",P.h[i]],["r"+i,n+" : 1 U pour … g",P.r[i]]]),["h4","Fin du repas du soir (heure)"],["max","Haut de la cible (mg/dL)"],["tr","Taille d’une tranche (mg/dL)"],["uc","Unités par tranche"],["hypo","Hypo en dessous de (mg/dL)"]];
+$("champs").innerHTML=champs.map(([k,l])=>`<label for="c-${k}">${l}</label><input id="c-${k}" inputmode="decimal">`).join("")+`<label for="c-ar">Arrondi</label><select id="c-ar">${Object.entries(AR).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select>`;
+const lire=(k)=>k[0]==="r"||k[0]==="h"&&k.length===2?P[k[0]][+k[1]]:P[k];
+function appliquer(){
+  R=N.map((n,i)=>({n,d:P.h[i],f:P.h[i+1],r:P.r[i]}));
+  $("repas").length=0;
+  $("repas").add(new Option("Choisir le repas",""));
+  R.forEach((x,i)=>$("repas").add(new Option(x.n+" (1 U pour "+nb(x.r)+" g)",i)));
+  champs.forEach(([k])=>$("c-"+k).value=String(lire(k)).replace(".",","));
+  $("c-ar").value=P.ar;
+  $("mod").hidden=JSON.stringify(P)===JSON.stringify(D);
+  $("na").textContent="Arrondie "+AR[P.ar]+".";
+  const m=P.max,t=P.tr;
+  $("v-expl").innerHTML=`<h2>Dose du repas</h2><p>Glucides ÷ nombre de grammes couverts par 1 U.</p>`+R.map(x=>`<div class="ligne"><span>${x.n}, de ${x.d} h à ${x.f} h</span><b>1 U / ${nb(x.r)} g</b></div>`).join("")+
+  `<h2>Correction</h2><p>Cible : ${P.hypo} à ${m} mg/dL. Au-dessus, on ajoute ${u(P.uc)} par tranche de ${t} mg/dL commencée.</p>`+[0,1,2,3].map(i=>`<div class="ligne"><span>${m+i*t+1} à ${m+(i+1)*t}</span><b>+ ${u((i+1)*P.uc)}</b></div>`).join("")+
+  `<p>Et ainsi de suite.</p><h2>Total</h2><p>Dose du repas + correction, arrondie ${AR[P.ar]} (stylo par 0,5 U).</p><h2>Hypoglycémie</h2><p>Sous ${P.hypo} mg/dL : resucrer selon le protocole. L’appli ne retire aucune unité et ne gère pas l’hypo.</p>`;
+  manuel=false;calc();
+}
+function vue(v){
+  ["calc","conf","expl"].forEach(x=>$("v-"+x).hidden=x!==v);
+  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));
+}
+function garder(p,msg){
+  P=p;arme="";let ok=true;
+  try{localStorage.setItem("reglages",JSON.stringify(P))}catch(e){ok=false}
+  appliquer();$("err").textContent=ok?msg:msg+" Mais impossible de les mémoriser sur cet appareil.";
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{arme="";$("err").textContent="";appliquer();vue(b.dataset.v)});
+$("save").onclick=()=>{
+  const val=k=>{const t=$("c-"+k).value.trim().replace(",",".");return t===""?NaN:Number(t)};
+  const p={r:[0,1,2,3].map(i=>val("r"+i)),h:[0,1,2,3,4].map(i=>val("h"+i)),max:val("max"),tr:val("tr"),uc:val("uc"),hypo:val("hypo"),ar:$("c-ar").value};
+  if(!valide(p)){arme="";$("err").textContent="Valeur refusée : vérifiez les champs (heures dans l’ordre, nombres plausibles). Rien n’a été changé.";return}
+  const s=JSON.stringify(p);
+  if(arme!==s){arme=s;$("err").textContent="Ces valeurs changent les doses. Touchez à nouveau « Enregistrer » pour confirmer.";return}
+  garder(p,"Réglages enregistrés.");
+};
+$("def").onclick=()=>garder(copie(D),"Valeurs de départ rétablies.");
+
+function calc(){
+  const h=new Date().getHours(),auto=R.findIndex(x=>h>=x.d&&h<x.f);
+  if(!manuel)$("repas").value=auto<0?"":auto;
+  const i=$("repas").value,x=R[i];
+  $("info").textContent=!manuel?(auto<0?"Hors des horaires du protocole : choisissez le repas.":"Choisi selon l’heure."):(+i===auto?"Choisi à la main.":"Attention : choisi à la main, différent de l’heure actuelle.");
+  const sg=$("glu").value.trim().replace(",","."),sy=$("gly").value.trim();
+  const g=Number(sg),y=Number(sy);
+  const okG=/^\d+(\.\d+)?$/.test(sg)&&g>0&&g<=300;
+  const okY=/^\d+$/.test(sy)&&y>=20&&y<=600;
+  let msg="";
+  if(sg&&!okG)msg="Glucides : saisissez une valeur entre 1 et 300 g.";
+  else if(sy.length>1&&!okY)msg="Glycémie : saisissez un nombre entier en mg/dL, entre 20 et 600 (exemple de format : 120, pas 1,20).";
+  else if(okY&&y<P.hypo)msg="Hypoglycémie : resucrer d’abord, selon le protocole. Aucune unité n’est retirée du calcul ci-dessous.";
+  $("alerte").textContent=msg;$("alerte").hidden=!msg;
+  const ok=x&&okG&&okY;
+  $("res").hidden=!ok;
+  if(!ok)return;
+  const repas=g/x.r;
+  const corr=y>P.max?Math.ceil((y-P.max)/P.tr)*P.uc:0;
+  const total=repas+corr;
+  $("lr").textContent=x.n+" ("+nb(g)+" g ÷ "+nb(x.r)+")";
+  $("dr").textContent=u(repas);
+  $("dc").textContent=corr?"+ "+u(corr):"Aucune";
+  $("dt").textContent=u(total);
+  $("df").textContent=u((P.ar==="sup"?Math.ceil(total*2-1e-9):P.ar==="inf"?Math.floor(total*2+1e-9):Math.round(total*2))/2);
+}
+function raz(){manuel=false;$("glu").value="";$("gly").value="";calc()}
+$("repas").onchange=()=>{manuel=$("repas").value!=="";calc()};
+$("glu").oninput=$("gly").oninput=calc;
+$("raz").onclick=raz;
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden)parti=Date.now();
+  else if(parti&&Date.now()-parti>600000)raz();else calc();
+});
+setInterval(calc,20000);
+appliquer();vue("calc");raz();
+</script>
+</body>
+</html>
