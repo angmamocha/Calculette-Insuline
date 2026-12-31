@@ -33,12 +33,21 @@ nav button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 #ask{margin-top:12px;text-align:center;font-weight:600}
 #ask .duo button{flex:1}
 .h{background:var(--card);border-radius:10px;padding:10px 12px;margin-top:8px}
+.h button{margin-top:6px;padding:6px;font-size:.9rem}
+.grille{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;align-items:center}
+.grille>span{color:var(--soft);font-size:.9rem}.grille b{font-size:.95rem}
+#v-conf input{padding:8px;min-width:0}
+summary{margin-top:16px;font-weight:600;cursor:pointer;padding:8px 0}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}header h1{margin:0}
+header button{width:44px;height:44px;flex:none;margin:0;padding:0;border-radius:50%;font:italic 700 1.3rem Georgia,serif}
+header button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+h2{font-size:1.1rem;margin:20px 0 6px}
 </style>
 </head>
 <body>
 <main>
-<h1>Dose de NovoRapid</h1>
-<nav><button data-v="calc">Calcul</button><button data-v="conf">Réglages</button><button data-v="hist">Historique</button><button data-v="expl">Explications</button></nav>
+<header><h1>Dose de NovoRapid</h1><button data-v="expl" aria-label="Informations et versions">i</button></header>
+<nav><button data-v="calc">Calcul</button><button data-v="conf">Réglages</button><button data-v="hist">Historique</button></nav>
 <p id="mod" hidden>Attention : les réglages diffèrent des valeurs de départ.</p>
 <div id="v-calc">
 <label for="repas">Repas</label>
@@ -65,7 +74,7 @@ nav button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 <button id="save">Enregistrer</button><button id="def">Revenir aux valeurs de départ</button></div>
 <div id="v-expl" hidden></div>
 <div id="v-hist" hidden><button id="exp">Exporter (fichier CSV)</button><p class="note">L’historique reste sur cet appareil. Exportez-le régulièrement.</p><div id="liste"></div></div>
-<p class="note">Version d’essai, à faire valider par le diabétologue avant toute utilisation réelle.</p>
+<p class="note">Version 3.0. Version d’essai, à faire valider par le diabétologue avant toute utilisation réelle.</p>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -74,6 +83,12 @@ const u=v=>nb(v)+" U";
 let manuel=false,parti=0,arme="";
 const D={r:[4,5,6,5.5],h:[6,11,15,18,22],max:150,tr:50,uc:1,hypo:100,ar:"sup"};
 const N=["Petit déjeuner","Repas du midi","Goûter","Repas du soir"];
+const VERSIONS=[
+ ["3.0","31/12/2026","Bouton d’information avec mode d’emploi et journal des versions."],
+ ["2.2","31/12/2026","Réglages simplifiés."],
+ ["2.1","31/12/2026","Suppression d’une ligne de l’historique."],
+ ["2.0","31/12/2026","Enregistrement des calculs, historique et export."],
+ ["1.0","31/12/2026","Calcul de dose, réglages et explications."]];
 const AR={sup:"au 0,5 supérieur",pres:"au 0,5 le plus proche",inf:"au 0,5 inférieur"};
 const copie=o=>JSON.parse(JSON.stringify(o));
 function valide(p){
@@ -83,7 +98,10 @@ function valide(p){
 let P=copie(D),R=[];
 try{const q=JSON.parse(localStorage.getItem("reglages"));if(valide(q))P=q}catch(e){}
 const champs=[...N.flatMap((n,i)=>[["h"+i,n+" : début (heure)",P.h[i]],["r"+i,n+" : 1 U pour … g",P.r[i]]]),["h4","Fin du repas du soir (heure)"],["max","Haut de la cible (mg/dL)"],["tr","Taille d’une tranche (mg/dL)"],["uc","Unités par tranche"],["hypo","Hypo en dessous de (mg/dL)"]];
-$("champs").innerHTML=champs.map(([k,l])=>`<label for="c-${k}">${l}</label><input id="c-${k}" inputmode="decimal">`).join("")+`<label for="c-ar">Arrondi</label><select id="c-ar">${Object.entries(AR).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select>`;
+const inp=(k,l)=>`<input id="c-${k}" inputmode="decimal" aria-label="${l}">`;
+const lab=(k,l)=>`<label for="c-${k}">${l}</label>${inp(k,l)}`;
+$("champs").innerHTML=`<div class="grille"><span></span><span>Début (h)</span><span>1 U pour (g)</span>${N.map((n,i)=>`<b>${n}</b>${inp("h"+i,n+" : début, heure")}${inp("r"+i,n+" : grammes pour 1 unité")}`).join("")}<b>Fin du soir (h)</b>${inp("h4","Fin du repas du soir, heure")}</div>
+<details><summary>Correction, hypo et arrondi</summary>${lab("max","Haut de la cible (mg/dL)")}${lab("tr","Taille d’une tranche (mg/dL)")}${lab("uc","Unités par tranche")}${lab("hypo","Hypo en dessous de (mg/dL)")}<label for="c-ar">Arrondi</label><select id="c-ar">${Object.entries(AR).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></details>`;
 const lire=(k)=>k[0]==="r"||k[0]==="h"&&k.length===2?P[k[0]][+k[1]]:P[k];
 function appliquer(){
   R=N.map((n,i)=>({n,d:P.h[i],f:P.h[i+1],r:P.r[i]}));
@@ -95,21 +113,21 @@ function appliquer(){
   $("mod").hidden=JSON.stringify(P)===JSON.stringify(D);
   $("na").textContent="Arrondie "+AR[P.ar]+".";
   const m=P.max,t=P.tr;
-  $("v-expl").innerHTML=`<h2>Dose du repas</h2><p>Glucides ÷ nombre de grammes couverts par 1 U.</p>`+R.map(x=>`<div class="ligne"><span>${x.n}, de ${x.d} h à ${x.f} h</span><b>1 U / ${nb(x.r)} g</b></div>`).join("")+
+  $("v-expl").innerHTML=`<h2>Mode d’emploi</h2><p>Le repas est choisi selon l’heure. Saisissez les glucides et la glycémie, vérifiez la dose, puis choisissez d’enregistrer ou non le calcul.</p><p>L’historique et les réglages restent sur ce téléphone. Un calcul enregistré ne prouve pas que l’injection a été faite.</p><h2>Dose du repas</h2><p>Glucides ÷ nombre de grammes couverts par 1 U.</p>`+R.map(x=>`<div class="ligne"><span>${x.n}, de ${x.d} h à ${x.f} h</span><b>1 U / ${nb(x.r)} g</b></div>`).join("")+
   `<h2>Correction</h2><p>Cible : ${P.hypo} à ${m} mg/dL. Au-dessus, on ajoute ${u(P.uc)} par tranche de ${t} mg/dL commencée.</p>`+[0,1,2,3].map(i=>`<div class="ligne"><span>${m+i*t+1} à ${m+(i+1)*t}</span><b>+ ${u((i+1)*P.uc)}</b></div>`).join("")+
-  `<p>Et ainsi de suite.</p><h2>Total</h2><p>Dose du repas + correction, arrondie ${AR[P.ar]} (stylo par 0,5 U).</p><h2>Hypoglycémie</h2><p>Sous ${P.hypo} mg/dL : resucrer selon le protocole. L’appli ne retire aucune unité et ne gère pas l’hypo.</p>`;
+  `<p>Et ainsi de suite.</p><h2>Total</h2><p>Dose du repas + correction, arrondie ${AR[P.ar]} (stylo par 0,5 U).</p><h2>Hypoglycémie</h2><p>Sous ${P.hypo} mg/dL : resucrer selon le protocole. L’appli ne retire aucune unité et ne gère pas l’hypo.</p>`+"<h2>Versions</h2>"+VERSIONS.map(([v,d,t])=>`<p><b>Version ${v}</b>, ${d}<br>${t}</p>`).join("");
   manuel=false;calc();
 }
 function vue(v){
   ["calc","conf","hist","expl"].forEach(x=>$("v-"+x).hidden=x!==v);
-  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));
+  document.querySelectorAll("[data-v]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));
 }
 function garder(p,msg){
   P=p;arme="";let ok=true;
   try{localStorage.setItem("reglages",JSON.stringify(P))}catch(e){ok=false}
   appliquer();$("err").textContent=ok?msg:msg+" Mais impossible de les mémoriser sur cet appareil.";
 }
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{const v=b.dataset.v;arme="";$("err").textContent="";if(v==="conf")appliquer();if(v==="hist")liste();vue(v)});
+document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{const v=b.dataset.v;arme="";$("err").textContent="";if(v==="conf")appliquer();if(v==="hist")liste();vue(v)});
 $("save").onclick=()=>{
   const val=k=>{const t=$("c-"+k).value.trim().replace(",",".");return t===""?NaN:Number(t)};
   const p={r:[0,1,2,3].map(i=>val("r"+i)),h:[0,1,2,3,4].map(i=>val("h"+i)),max:val("max"),tr:val("tr"),uc:val("uc"),hypo:val("hypo"),ar:$("c-ar").value};
@@ -141,7 +159,17 @@ function liste(){
     const t=document.createElement("b");t.textContent=e.date+" à "+e.heure+", "+e.repas+" : "+u(e.dose);
     const x=document.createElement("div");x.className="note";
     x.textContent=nb(e.g)+" g, glycémie "+e.y+" mg/dL, repas "+u(e.dr)+", correction "+u(e.corr);
-    d.append(t,x);l.append(d);
+    const s=document.createElement("button");s.textContent="Supprimer";
+    s.onclick=()=>{
+      if(s.textContent==="Supprimer"){s.textContent="Toucher à nouveau pour supprimer";setTimeout(()=>s.textContent="Supprimer",4000);return}
+      charger();
+      const k=JSON.stringify(e),i=H.map(v=>JSON.stringify(v)).lastIndexOf(k);
+      if(!lisible||i<0){liste();return}
+      H.splice(i,1);
+      try{localStorage.setItem("historique",JSON.stringify(H))}catch(err){s.textContent="Échec : ligne non supprimée";return}
+      traite="";demander();liste();
+    };
+    d.append(t,x,s);l.append(d);
   });
 }
 $("oui").onclick=()=>{
