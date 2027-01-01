@@ -50,11 +50,34 @@ header{gap:6px}header h1{font-size:1.2rem}
 #k-ecran{display:block;text-align:right;font-size:2rem;font-weight:700;padding:10px;overflow-wrap:anywhere}
 #k-pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 #k-pad button{margin:0;padding:14px 0;font-size:1.3rem}
+.carte{border:1px solid rgba(128,145,170,.35);border-radius:16px;padding:14px;margin:0 0 12px;background:rgba(128,145,170,.08)}
+.carte h2{margin:0 0 8px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}
+.duo input{width:100%;box-sizing:border-box}
+#k-ecran{box-sizing:border-box;border:2px solid rgba(128,145,170,.35);border-radius:12px;margin:0 0 8px}
+#k-pad button:nth-child(-n+4),#k-pad button:nth-child(8),#k-pad button:nth-child(12){background:rgba(128,145,170,.22)}
+#k-pad button:nth-child(16){background:#f0984f;border-color:#f0984f;color:#111}
+#k-pad button:nth-child(17){grid-column:span 2}
+#titre{margin-right:auto;min-width:0}
+#titre small{display:block;font-size:.75rem;opacity:.7}
+#v-conf details{border:1px solid rgba(128,145,170,.35);border-radius:16px;padding:14px;margin:0 0 12px;background:rgba(128,145,170,.08)}
+#v-conf summary{display:flex;justify-content:space-between;align-items:center;gap:8px;list-style:none;font-weight:700;cursor:pointer;margin:0}
+#v-conf summary::-webkit-details-marker{display:none}
+#v-conf summary::after{content:"▾"}
+#v-conf details[open]>summary{margin-bottom:10px}
+#v-conf details[open]>summary::after{content:"▴"}
+#s-ok{background:#f0984f;border-color:#f0984f;color:#111}
+#v-conf .grille>span{font-size:.75rem;font-weight:700;text-transform:uppercase}
+#v-conf .grille>span:last-child{font-weight:400;text-transform:none}
+#v-conf .grille input{text-align:center;width:100%;box-sizing:border-box}
+#v-conf .duo input,#v-conf select{width:100%;box-sizing:border-box}
+#v-conf .duo:has(button){align-items:stretch}#v-conf .duo button{margin:8px 0 0}
+#save{background:#f0984f;border-color:#f0984f;color:#111}
 </style>
 </head>
 <body>
 <main>
-<header><h1>Dose de NovoRapid</h1><button data-v="hist" aria-label="Historique"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></button><button data-v="r3" aria-label="Règle de 3"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M7 21h10M5 6h14"/><path d="M5 6l-3 7a3 3 0 0 0 6 0zM19 6l-3 7a3 3 0 0 0 6 0z"/></svg></button><button data-v="calcu" aria-label="Calculatrice"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 18h.01M12 18h.01M16 18h.01"/></svg></button><button data-v="conf" aria-label="Réglages"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.04 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.04H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.56-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1.04-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.04 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.56 1.04H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51.96z"/></svg></button><button data-v="expl" aria-label="Informations et versions">i</button></header>
+<header><div id="titre"><h1>Dose de NovoRapid</h1><small>Calculateur familial</small></div><button data-v="hist" aria-label="Historique"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></button><button data-v="r3" aria-label="Outils"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M7 21h10M5 6h14"/><path d="M5 6l-3 7a3 3 0 0 0 6 0zM19 6l-3 7a3 3 0 0 0 6 0z"/></svg></button><button data-v="conf" aria-label="Réglages"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.04 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.04H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.56-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1.04-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.04 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.56 1.04H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51.96z"/></svg></button><button data-v="expl" aria-label="Versions">i</button></header>
 <button id="retour" data-v="calc" hidden>Retour à la calculette</button>
 <p id="mod" hidden>Attention : les réglages diffèrent des valeurs de départ.</p>
 <div id="v-calc">
@@ -76,16 +99,16 @@ header{gap:6px}header h1{font-size:1.2rem}
 <div id="ask" hidden><div id="q"></div><div class="duo" id="on"><button id="oui">Oui, enregistrer</button><button id="non">Non</button></div></div>
 <button id="raz">Nouveau calcul</button>
 </div>
-<div id="v-conf" hidden><p class="note">À modifier uniquement sur consigne du médecin. Les réglages restent sur cet appareil.</p>
+<div id="v-conf" hidden>
 <div id="champs"></div>
-<div id="err" role="alert" class="note"></div>
-<details><summary>Partage de l’historique</summary><p id="s-actif" hidden><b>Partage activé ✓</b> <button id="s-mod">Modifier</button></p><div id="s-form"><label for="s-nom">Prénom sur ce téléphone</label><input id="s-nom" autocomplete="off"><label for="s-url">Adresse du service Google</label><input id="s-url" autocomplete="off"><label for="s-code">Code familial</label><input id="s-code" type="password"><button id="s-ok">Activer le partage</button></div><p class="note" id="s-msg" role="status"></p></details>
-<button id="save">Enregistrer</button><button id="def">Revenir aux valeurs de départ</button></div>
-<div id="v-r3" hidden><h2>Règle de 3 (glucides)</h2><label for="r3-p">Pour … g d’aliment</label><select id="r3-choix"><option value="100">100 g</option><option value="libre">Saisie libre</option></select><input id="r3-p" inputmode="decimal" autocomplete="off" value="100" aria-label="Quantité d’aliment (g)" hidden><label for="r3-g">il y a … g de glucides</label><input id="r3-g" inputmode="decimal" autocomplete="off"><label for="r3-m">Quantité mangée (g)</label><input id="r3-m" inputmode="decimal" autocomplete="off"><p id="r3-res" role="status"></p></div>
-<div id="v-calcu" hidden><h2>Calculatrice</h2><output id="k-ecran">0</output><div id="k-pad"><button>C</button><button>⌫</button><button>÷</button><button>×</button><button>7</button><button>8</button><button>9</button><button>−</button><button>4</button><button>5</button><button>6</button><button>+</button><button>1</button><button>2</button><button>3</button><button>=</button><button>0</button><button>,</button></div></div>
+<details><summary>Partage familial (Google Apps Script)</summary><p id="s-actif" hidden><b>Partage activé ✓</b> <button id="s-mod">Modifier</button></p><div id="s-form"><label for="s-nom">Prénom sur ce téléphone</label><input id="s-nom" autocomplete="off"><label for="s-url">Adresse du service Google</label><input id="s-url" autocomplete="off"><label for="s-code">Code familial</label><input id="s-code" type="password"><button id="s-ok">Activer le partage</button></div><p class="note" id="s-msg" role="status"></p></details>
+<details><summary>Mode d’emploi &amp; informations médicales</summary><div id="mode"></div></details></div>
+<div id="v-r3" hidden><section class="carte"><h2>Règle de 3 (glucides)</h2><label for="r3-p">Référence</label><select id="r3-choix"><option value="100">Pour 100 g</option><option value="libre">Saisie libre</option></select><input id="r3-p" inputmode="decimal" autocomplete="off" value="100" aria-label="Quantité d’aliment (g)" hidden><div class="duo"><div><label for="r3-g">Glucides réf. (g)</label><input id="r3-g" placeholder="ex. 25" inputmode="decimal" autocomplete="off"></div><div><label for="r3-m">Quantité mangée (g)</label><input id="r3-m" placeholder="ex. 140" inputmode="decimal" autocomplete="off"></div></div><p id="r3-res" role="status"></p></section>
+
+<section class="carte"><h2>Calculatrice rapide</h2><output id="k-ecran">0</output><div id="k-pad"><button>C</button><button>⌫</button><button>÷</button><button>×</button><button>7</button><button>8</button><button>9</button><button>−</button><button>4</button><button>5</button><button>6</button><button>+</button><button>1</button><button>2</button><button>3</button><button>=</button><button>0</button><button>,</button></div></section></div>
 <div id="v-expl" hidden></div>
 <div id="v-hist" hidden><button id="exp">Exporter (fichier CSV)</button><p class="note" id="etat" role="status"></p><div id="liste"></div></div>
-<p class="note" style="font-size:.7rem">Version 4.6. Version d’essai, à faire valider par le ou la diabétologue avant toute utilisation réelle.</p>
+<p class="note" style="font-size:.7rem">Version 5.1. Version d’essai, à faire valider par le ou la diabétologue avant toute utilisation réelle.</p>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -95,6 +118,11 @@ let manuel=false,parti=0,arme="";
 const D={r:[4,5,6,5.5],h:[6,11,15,18,22],max:150,tr:50,uc:1,hypo:100,ar:"sup"};
 const N=["Petit déjeuner","Repas du midi","Goûter","Repas du soir"];
 const VERSIONS=[
+ ["5.1","01/01/2027","L’icône i n’affiche plus que les versions ; le mode d’emploi est dans les réglages."],
+ ["5.0","01/01/2027","Réglages réorganisés en cartes : protocole, correction, partage, mode d’emploi."],
+ ["4.9","01/01/2027","Réglages présentés en cartes, avec des menus qui s’ouvrent."],
+ ["4.8","01/01/2027","Mention « Calculateur familial » sous le titre."],
+ ["4.7","01/01/2027","Règle de 3 et calculatrice regroupées dans Outils (icône balance)."],
  ["4.6","01/01/2027","Calculatrice simple ; règle de 3 sur 100 g ou saisie libre ; mise en garde plus petite et inclusive."],
  ["4.5","01/01/2027","Règle de 3 dans son propre écran ; icônes réorganisées."],
  ["4.4","01/01/2027","Module règle de 3 pour les glucides ; icônes information et réglages réduites."],
@@ -118,8 +146,8 @@ try{const q=JSON.parse(localStorage.getItem("reglages"));if(valide(q))P=q}catch(
 const champs=[...N.flatMap((n,i)=>[["h"+i,n+" : début (heure)",P.h[i]],["r"+i,n+" : 1 U pour … g",P.r[i]]]),["h4","Fin du repas du soir (heure)"],["max","Haut de la cible (mg/dL)"],["tr","Taille d’une tranche (mg/dL)"],["uc","Unités par tranche"],["hypo","Hypo en dessous de (mg/dL)"]];
 const inp=(k,l)=>`<input id="c-${k}" inputmode="decimal" aria-label="${l}">`;
 const lab=(k,l)=>`<label for="c-${k}">${l}</label>${inp(k,l)}`;
-$("champs").innerHTML=`<div class="grille"><span></span><span>Début (h)</span><span>1 U pour (g)</span>${N.map((n,i)=>`<b>${n}</b>${inp("h"+i,n+" : début, heure")}${inp("r"+i,n+" : grammes pour 1 unité")}`).join("")}<b>Fin du soir (h)</b>${inp("h4","Fin du repas du soir, heure")}</div>
-<details><summary>Correction, hypo et arrondi</summary>${lab("max","Haut de la cible (mg/dL)")}${lab("tr","Taille d’une tranche (mg/dL)")}${lab("uc","Unités par tranche")}${lab("hypo","Hypo en dessous de (mg/dL)")}<label for="c-ar">Arrondi</label><select id="c-ar">${Object.entries(AR).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></details>`;
+$("champs").innerHTML=`<section class="carte"><h2>Protocole repas</h2><p class="note">À modifier uniquement sur consigne du médecin. Les réglages restent sur cet appareil.</p><div class="grille"><span>Repas</span><span>Début (h)</span><span>1 U / (g)</span>${N.map((n,i)=>`<b>${n}</b>${inp("h"+i,n+" : début, heure")}${inp("r"+i,n+" : grammes pour 1 unité")}`).join("")}<b>Fin du soir</b>${inp("h4","Fin du repas du soir, heure")}<span>24 h max</span></div></section>
+<section class="carte"><h2>Correction, hypo et arrondi</h2><div class="duo"><div>${lab("max","Cible haute (mg/dL)")}</div><div>${lab("hypo","Seuil hypo (mg/dL)")}</div><div>${lab("tr","Tranche (mg/dL)")}</div><div>${lab("uc","Unités / tranche")}</div></div><label for="c-ar">Arrondi de la dose finale</label><select id="c-ar">${Object.entries(AR).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select><div id="err" role="alert" class="note"></div><div class="duo"><button id="save">Enregistrer</button><button id="def">Valeurs de départ</button></div></section>`;
 const lire=(k)=>k[0]==="r"||k[0]==="h"&&k.length===2?P[k[0]][+k[1]]:P[k];
 function appliquer(){
   R=N.map((n,i)=>({n,d:P.h[i],f:P.h[i+1],r:P.r[i]}));
@@ -131,13 +159,14 @@ function appliquer(){
   $("mod").hidden=JSON.stringify(P)===JSON.stringify(D);
   $("na").textContent="Arrondie "+AR[P.ar]+".";
   const m=P.max,t=P.tr;
-  $("v-expl").innerHTML=`<h2>Mode d’emploi</h2><p>Le repas est choisi selon l’heure. Saisissez les glucides et la glycémie, vérifiez la dose, puis choisissez d’enregistrer ou non le calcul.</p><p>Les réglages restent sur ce téléphone. L’historique est commun si le partage est activé ; sans connexion, l’envoi se fait quand elle revient et que l’appli est ouverte. Un calcul enregistré ne prouve pas que l’injection a été faite.</p><h2>Dose du repas</h2><p>Glucides ÷ nombre de grammes couverts par 1 U.</p>`+R.map(x=>`<div class="ligne"><span>${x.n}, de ${x.d} h à ${x.f} h</span><b>1 U / ${nb(x.r)} g</b></div>`).join("")+
+  $("mode").innerHTML=`<p>Le repas est choisi selon l’heure. Saisissez les glucides et la glycémie, vérifiez la dose, puis choisissez d’enregistrer ou non le calcul.</p><p>Les réglages restent sur ce téléphone. L’historique est commun si le partage est activé ; sans connexion, l’envoi se fait quand elle revient et que l’appli est ouverte. Un calcul enregistré ne prouve pas que l’injection a été faite.</p><h2>Dose du repas</h2><p>Glucides ÷ nombre de grammes couverts par 1 U.</p>`+R.map(x=>`<div class="ligne"><span>${x.n}, de ${x.d} h à ${x.f} h</span><b>1 U / ${nb(x.r)} g</b></div>`).join("")+
   `<h2>Correction</h2><p>Cible : ${P.hypo} à ${m} mg/dL. Au-dessus, on ajoute ${u(P.uc)} par tranche de ${t} mg/dL commencée.</p>`+[0,1,2,3].map(i=>`<div class="ligne"><span>${m+i*t+1} à ${m+(i+1)*t}</span><b>+ ${u((i+1)*P.uc)}</b></div>`).join("")+
-  `<p>Et ainsi de suite.</p><h2>Total</h2><p>Dose du repas + correction, arrondie ${AR[P.ar]} (stylo par 0,5 U).</p><h2>Hypoglycémie</h2><p>Sous ${P.hypo} mg/dL : resucrer selon le protocole. L’appli ne retire aucune unité et ne gère pas l’hypo.</p>`+"<details><summary>Versions</summary>"+VERSIONS.map(([v,d,t])=>`<p><b>Version ${v}</b>, ${d}<br>${t}</p>`).join("")+"</details>";
+  `<p>Et ainsi de suite.</p><h2>Total</h2><p>Dose du repas + correction, arrondie ${AR[P.ar]} (stylo par 0,5 U).</p><h2>Hypoglycémie</h2><p>Sous ${P.hypo} mg/dL : resucrer selon le protocole. L’appli ne retire aucune unité et ne gère pas l’hypo.</p>`+"";
+  $("v-expl").innerHTML="<h2>Versions</h2>"+VERSIONS.map(([v,d,t])=>`<p><b>Version ${v}</b>, ${d}<br>${t}</p>`).join("");
   manuel=false;calc();
 }
 function vue(v){
-  ["calc","conf","hist","expl","r3","calcu"].forEach(x=>$("v-"+x).hidden=x!==v);
+  ["calc","conf","hist","expl","r3"].forEach(x=>$("v-"+x).hidden=x!==v);
   document.querySelectorAll("header [data-v]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));
   $("retour").hidden=v==="calc";
 }
