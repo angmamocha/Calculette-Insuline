@@ -103,12 +103,12 @@ header{gap:6px}header h1{font-size:1.2rem}
 <div id="champs"></div>
 <details><summary>Partage familial (Google Apps Script)</summary><p id="s-actif" hidden><b>Partage activé ✓</b> <button id="s-mod">Modifier</button></p><div id="s-form"><label for="s-nom">Prénom sur ce téléphone</label><input id="s-nom" autocomplete="off"><label for="s-url">Adresse du service Google</label><input id="s-url" autocomplete="off"><label for="s-code">Code familial</label><input id="s-code" type="password"><button id="s-ok">Activer le partage</button></div><p class="note" id="s-msg" role="status"></p></details>
 <details><summary>Mode d’emploi &amp; informations médicales</summary><div id="mode"></div></details></div>
-<div id="v-r3" hidden><section class="carte"><h2>Règle de 3 (glucides)</h2><label for="r3-p">Référence</label><select id="r3-choix"><option value="100">Pour 100 g</option><option value="libre">Saisie libre</option></select><input id="r3-p" inputmode="decimal" autocomplete="off" value="100" aria-label="Quantité d’aliment (g)" hidden><div class="duo"><div><label for="r3-g">Glucides réf. (g)</label><input id="r3-g" placeholder="ex. 25" inputmode="decimal" autocomplete="off"></div><div><label for="r3-m">Quantité mangée (g)</label><input id="r3-m" placeholder="ex. 140" inputmode="decimal" autocomplete="off"></div></div><p id="r3-res" role="status"></p></section>
+<div id="v-r3" hidden><section class="carte"><h2>Règle de 3 (glucides)</h2><label for="r3-choix">Référence</label><select id="r3-choix"><option value="100">Pour 100 g</option><option value="libre">Saisie libre</option></select><input id="r3-p" inputmode="decimal" autocomplete="off" value="100" aria-label="Quantité d’aliment (g)" hidden><div class="duo"><div><label for="r3-g">Glucides réf. (g)</label><input id="r3-g" placeholder="ex. 25" inputmode="decimal" autocomplete="off"></div><div><label for="r3-m">Quantité mangée (g)</label><input id="r3-m" placeholder="ex. 140" inputmode="decimal" autocomplete="off"></div></div><p id="r3-res" role="status"></p></section>
 
 <section class="carte"><h2>Calculatrice rapide</h2><output id="k-ecran">0</output><div id="k-pad"><button>C</button><button>⌫</button><button>÷</button><button>×</button><button>7</button><button>8</button><button>9</button><button>−</button><button>4</button><button>5</button><button>6</button><button>+</button><button>1</button><button>2</button><button>3</button><button>=</button><button>0</button><button>,</button></div></section></div>
 <div id="v-expl" hidden></div>
 <div id="v-hist" hidden><button id="exp">Exporter (fichier CSV)</button><p class="note" id="etat" role="status"></p><div id="liste"></div></div>
-<p class="note" style="font-size:.7rem">Version 5.1. Version d’essai, à faire valider par le ou la diabétologue avant toute utilisation réelle.</p>
+<p class="note" style="font-size:.7rem">Version 5.2. Version d’essai, à faire valider par le ou la diabétologue avant toute utilisation réelle.</p>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -118,6 +118,7 @@ let manuel=false,parti=0,arme="";
 const D={r:[4,5,6,5.5],h:[6,11,15,18,22],max:150,tr:50,uc:1,hypo:100,ar:"sup"};
 const N=["Petit déjeuner","Repas du midi","Goûter","Repas du soir"];
 const VERSIONS=[
+ ["5.2","01/01/2027","Corrections : libellé de la règle de 3, message sur les glucides, alerte si un calcul ne peut pas être partagé."],
  ["5.1","01/01/2027","L’icône i n’affiche plus que les versions ; le mode d’emploi est dans les réglages."],
  ["5.0","01/01/2027","Réglages réorganisés en cartes : protocole, correction, partage, mode d’emploi."],
  ["4.9","01/01/2027","Réglages présentés en cartes, avec des menus qui s’ouvrent."],
@@ -219,7 +220,7 @@ async function sync(){
       ecrit("historique",L);ecrit("file",reste);
       statut="Synchronisé le "+new Date().toLocaleString("fr-FR")+".";
     }
-  }catch(e){statut="Pas de connexion au service : la liste peut être incomplète. (Détail : "+(e&&e.name)+", "+(e&&e.message)+")"}
+  }catch(e){statut=e&&(e.name==="QuotaExceededError"||e.name==="SecurityError")?"Mémoire du téléphone indisponible : l’historique n’est pas à jour.":"Pas de connexion au service : la liste peut être incomplète. (Détail : "+(e&&e.name)+", "+(e&&e.message)+")"}
   clearTimeout(minuteur);enCours=false;etat();
   if(!$("v-hist").hidden)liste();
 }
@@ -266,8 +267,10 @@ function liste(){
       if(!lisible||i<0){liste();return}
       H.splice(i,1);
       try{localStorage.setItem("historique",JSON.stringify(H))}catch(err){s.textContent="Échec : ligne non supprimée";return}
-      if(e.id)try{enfiler({t:"del",id:e.id})}catch(err){}
+      let partageKo=false;
+      if(e.id)try{enfiler({t:"del",id:e.id})}catch(err){partageKo=!!S.url}
       traite="";demander();liste();
+      if(partageKo)$("etat").textContent="ATTENTION : suppression non transmise aux autres téléphones.";
     };
     d.append(t,x,s);l.append(d);
   });
@@ -280,7 +283,7 @@ $("oui").onclick=()=>{
   const e={date:n.toLocaleDateString("fr-FR"),heure:n.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}),...courant,id:Date.now().toString(36)+Math.random().toString(36).slice(2),ts:n.getTime(),qui:S.nom||""};
   let ok=lisible;
   if(ok)try{localStorage.setItem("historique",JSON.stringify([...H,e]))}catch(x){ok=false}
-  if(ok){try{enfiler({t:"add",id:e.id,e})}catch(x){}traite=cle(courant);demander();$("q").textContent="Enregistré le "+e.date+" à "+e.heure+"."}
+  if(ok){let partageKo=false;try{enfiler({t:"add",id:e.id,e})}catch(x){partageKo=!!S.url}traite=cle(courant);demander();$("q").textContent="Enregistré le "+e.date+" à "+e.heure+"."+(partageKo?" ATTENTION : non partagé avec les autres téléphones, prévenez-les avant toute injection.":"")}
   else $("q").textContent="Échec : ce calcul n’a PAS été enregistré.";
 };
 $("non").onclick=()=>{if(courant){traite=cle(courant);demander();$("q").textContent="Calcul non enregistré."}};
@@ -302,7 +305,7 @@ function calc(){
   const okG=/^\d+(\.\d+)?$/.test(sg)&&g>0&&g<=300;
   const okY=/^\d+$/.test(sy)&&y>=20&&y<=600;
   let msg="";
-  if(sg&&!okG)msg="Glucides : saisissez une valeur entre 1 et 300 g.";
+  if(sg&&!okG)msg="Glucides : saisissez une valeur supérieure à 0, jusqu’à 300 g.";
   else if(sy.length>1&&!okY)msg="Glycémie : saisissez un nombre entier en mg/dL, entre 20 et 600 (exemple de format : 120, pas 1,20).";
   else if(okY&&y<P.hypo)msg="Hypoglycémie : resucrer d’abord, selon le protocole. Aucune unité n’est retirée du calcul ci-dessous.";
   $("alerte").textContent=msg;$("alerte").hidden=!msg;
