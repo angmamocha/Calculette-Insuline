@@ -71,15 +71,16 @@ header{gap:6px}header h1{font-size:1.2rem}
 #v-conf .grille>span:last-child{font-weight:400;text-transform:none}
 #v-conf .grille input{text-align:center;width:100%;box-sizing:border-box}
 #v-conf .duo input,#v-conf select{width:100%;box-sizing:border-box}
-#v-conf .duo:has(button){align-items:stretch}#v-conf .duo button{margin:8px 0 0}
-#save{background:#f0984f;border-color:#f0984f;color:#111}
+#save{width:100%;background:#f0984f;border-color:#f0984f;color:#111}
+#proto{border:3px solid #f0984f;border-radius:14px;padding:12px;margin:0 0 12px}
+#proto p{margin:0 0 6px;font-weight:700}
 </style>
 </head>
 <body>
 <main>
 <header><div id="titre"><h1>Dose de NovoRapid</h1><small>Calculateur familial</small></div><button data-v="hist" aria-label="Historique"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></button><button data-v="r3" aria-label="Outils"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M7 21h10M5 6h14"/><path d="M5 6l-3 7a3 3 0 0 0 6 0zM19 6l-3 7a3 3 0 0 0 6 0z"/></svg></button><button data-v="conf" aria-label="Réglages"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.04 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.04H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.56-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1.04-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.04 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.56 1.04H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51.96z"/></svg></button><button data-v="expl" aria-label="Versions">i</button></header>
 <button id="retour" data-v="calc" hidden>Retour à la calculette</button>
-<p id="mod" hidden>Attention : les réglages diffèrent des valeurs de départ.</p>
+<div id="proto" role="alert" hidden><p id="proto-t"></p><div id="proto-d"></div><button id="proto-oui">Appliquer les réglages reçus</button><button id="proto-non">Garder les miens et les envoyer à tous</button></div>
 <div id="v-calc">
 <label for="repas">Repas</label>
 <select id="repas"></select>
@@ -108,7 +109,7 @@ header{gap:6px}header h1{font-size:1.2rem}
 <section class="carte"><h2>Calculatrice rapide</h2><output id="k-ecran">0</output><div id="k-pad"><button>C</button><button>⌫</button><button>÷</button><button>×</button><button>7</button><button>8</button><button>9</button><button>−</button><button>4</button><button>5</button><button>6</button><button>+</button><button>1</button><button>2</button><button>3</button><button>=</button><button>0</button><button>,</button></div></section></div>
 <div id="v-expl" hidden></div>
 <div id="v-hist" hidden><button id="exp">Exporter (fichier CSV)</button><p class="note" id="etat" role="status"></p><div id="liste"></div></div>
-<p class="note" style="font-size:.7rem">Version 5.2. Version d’essai, à faire valider par le ou la diabétologue avant toute utilisation réelle.</p>
+<p class="note" style="font-size:.7rem">Version 6.1. Version d’essai, à faire valider par le ou la diabétologue avant toute utilisation réelle.</p>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -118,6 +119,8 @@ let manuel=false,parti=0,arme="";
 const D={r:[4,5,6,5.5],h:[6,11,15,18,22],max:150,tr:50,uc:1,hypo:100,ar:"sup"};
 const N=["Petit déjeuner","Repas du midi","Goûter","Repas du soir"];
 const VERSIONS=[
+ ["6.1","01/01/2027","Réglages dans un seul bloc avec un seul bouton « Enregistrer » ; plus de valeurs de départ."],
+ ["6.0","01/01/2027","Les réglages sont partagés entre les téléphones, avec confirmation à la réception. « Valeurs de départ » demande confirmation."],
  ["5.2","01/01/2027","Corrections : libellé de la règle de 3, message sur les glucides, alerte si un calcul ne peut pas être partagé."],
  ["5.1","01/01/2027","L’icône i n’affiche plus que les versions ; le mode d’emploi est dans les réglages."],
  ["5.0","01/01/2027","Réglages réorganisés en cartes : protocole, correction, partage, mode d’emploi."],
@@ -147,8 +150,7 @@ try{const q=JSON.parse(localStorage.getItem("reglages"));if(valide(q))P=q}catch(
 const champs=[...N.flatMap((n,i)=>[["h"+i,n+" : début (heure)",P.h[i]],["r"+i,n+" : 1 U pour … g",P.r[i]]]),["h4","Fin du repas du soir (heure)"],["max","Haut de la cible (mg/dL)"],["tr","Taille d’une tranche (mg/dL)"],["uc","Unités par tranche"],["hypo","Hypo en dessous de (mg/dL)"]];
 const inp=(k,l)=>`<input id="c-${k}" inputmode="decimal" aria-label="${l}">`;
 const lab=(k,l)=>`<label for="c-${k}">${l}</label>${inp(k,l)}`;
-$("champs").innerHTML=`<section class="carte"><h2>Protocole repas</h2><p class="note">À modifier uniquement sur consigne du médecin. Les réglages restent sur cet appareil.</p><div class="grille"><span>Repas</span><span>Début (h)</span><span>1 U / (g)</span>${N.map((n,i)=>`<b>${n}</b>${inp("h"+i,n+" : début, heure")}${inp("r"+i,n+" : grammes pour 1 unité")}`).join("")}<b>Fin du soir</b>${inp("h4","Fin du repas du soir, heure")}<span>24 h max</span></div></section>
-<section class="carte"><h2>Correction, hypo et arrondi</h2><div class="duo"><div>${lab("max","Cible haute (mg/dL)")}</div><div>${lab("hypo","Seuil hypo (mg/dL)")}</div><div>${lab("tr","Tranche (mg/dL)")}</div><div>${lab("uc","Unités / tranche")}</div></div><label for="c-ar">Arrondi de la dose finale</label><select id="c-ar">${Object.entries(AR).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select><div id="err" role="alert" class="note"></div><div class="duo"><button id="save">Enregistrer</button><button id="def">Valeurs de départ</button></div></section>`;
+$("champs").innerHTML=`<section class="carte"><h2>Protocole repas</h2><p class="note">À modifier uniquement sur consigne du médecin. Avec le partage activé, ils sont proposés à tous les téléphones.</p><div class="grille"><span>Repas</span><span>Début (h)</span><span>1 U / (g)</span>${N.map((n,i)=>`<b>${n}</b>${inp("h"+i,n+" : début, heure")}${inp("r"+i,n+" : grammes pour 1 unité")}`).join("")}<b>Fin du soir</b>${inp("h4","Fin du repas du soir, heure")}<span>24 h max</span></div><h2 style="margin-top:16px">Correction, hypo et arrondi</h2><div class="duo"><div>${lab("max","Cible haute (mg/dL)")}</div><div>${lab("hypo","Seuil hypo (mg/dL)")}</div><div>${lab("tr","Tranche (mg/dL)")}</div><div>${lab("uc","Unités / tranche")}</div></div><label for="c-ar">Arrondi de la dose finale</label><select id="c-ar">${Object.entries(AR).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select><div id="err" role="alert" class="note"></div><button id="save">Enregistrer</button></section>`;
 const lire=(k)=>k[0]==="r"||k[0]==="h"&&k.length===2?P[k[0]][+k[1]]:P[k];
 function appliquer(){
   R=N.map((n,i)=>({n,d:P.h[i],f:P.h[i+1],r:P.r[i]}));
@@ -157,10 +159,9 @@ function appliquer(){
   R.forEach((x,i)=>$("repas").add(new Option(x.n+" (1 U pour "+nb(x.r)+" g)",i)));
   champs.forEach(([k])=>$("c-"+k).value=String(lire(k)).replace(".",","));
   $("c-ar").value=P.ar;
-  $("mod").hidden=JSON.stringify(P)===JSON.stringify(D);
   $("na").textContent="Arrondie "+AR[P.ar]+".";
   const m=P.max,t=P.tr;
-  $("mode").innerHTML=`<p>Le repas est choisi selon l’heure. Saisissez les glucides et la glycémie, vérifiez la dose, puis choisissez d’enregistrer ou non le calcul.</p><p>Les réglages restent sur ce téléphone. L’historique est commun si le partage est activé ; sans connexion, l’envoi se fait quand elle revient et que l’appli est ouverte. Un calcul enregistré ne prouve pas que l’injection a été faite.</p><h2>Dose du repas</h2><p>Glucides ÷ nombre de grammes couverts par 1 U.</p>`+R.map(x=>`<div class="ligne"><span>${x.n}, de ${x.d} h à ${x.f} h</span><b>1 U / ${nb(x.r)} g</b></div>`).join("")+
+  $("mode").innerHTML=`<p>Le repas est choisi selon l’heure. Saisissez les glucides et la glycémie, vérifiez la dose, puis choisissez d’enregistrer ou non le calcul.</p><p>Si le partage est activé, l’historique et les réglages sont communs : chaque téléphone doit confirmer les réglages reçus ; sans connexion, l’envoi se fait quand elle revient et que l’appli est ouverte. Un calcul enregistré ne prouve pas que l’injection a été faite.</p><h2>Dose du repas</h2><p>Glucides ÷ nombre de grammes couverts par 1 U.</p>`+R.map(x=>`<div class="ligne"><span>${x.n}, de ${x.d} h à ${x.f} h</span><b>1 U / ${nb(x.r)} g</b></div>`).join("")+
   `<h2>Correction</h2><p>Cible : ${P.hypo} à ${m} mg/dL. Au-dessus, on ajoute ${u(P.uc)} par tranche de ${t} mg/dL commencée.</p>`+[0,1,2,3].map(i=>`<div class="ligne"><span>${m+i*t+1} à ${m+(i+1)*t}</span><b>+ ${u((i+1)*P.uc)}</b></div>`).join("")+
   `<p>Et ainsi de suite.</p><h2>Total</h2><p>Dose du repas + correction, arrondie ${AR[P.ar]} (stylo par 0,5 U).</p><h2>Hypoglycémie</h2><p>Sous ${P.hypo} mg/dL : resucrer selon le protocole. L’appli ne retire aucune unité et ne gère pas l’hypo.</p>`+"";
   $("v-expl").innerHTML="<h2>Versions</h2>"+VERSIONS.map(([v,d,t])=>`<p><b>Version ${v}</b>, ${d}<br>${t}</p>`).join("");
@@ -175,6 +176,25 @@ function garder(p,msg){
   P=p;arme="";let ok=true;
   try{localStorage.setItem("reglages",JSON.stringify(P))}catch(e){ok=false}
   appliquer();$("err").textContent=ok?msg:msg+" Mais impossible de les mémoriser sur cet appareil.";
+  if(S.url){
+    try{ecrit("protoEnvoi",{base:lit("protoV",0),reg:P,qui:S.nom||"",date:new Date().toLocaleString("fr-FR")})}
+    catch(e){$("err").textContent="ATTENTION : réglages non envoyés aux autres téléphones.";return}
+    banniere();sync();
+  }
+}
+const pareil=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+function banniere(){
+  const q=lit("protoRecu",null),att=lit("protoEnvoi",null),recu=q&&valide(q.reg)&&!pareil(q.reg,P)?q:null;
+  $("proto").hidden=!S.url||(!recu&&!att);
+  $("proto-oui").hidden=$("proto-non").hidden=!recu;
+  $("proto-d").textContent="";
+  if(!recu){$("proto-t").textContent="Réglages pas encore partagés : les autres téléphones ont peut-être encore les anciens.";return}
+  $("proto-t").textContent="Réglages différents de ceux partagés par "+(recu.qui||"un autre téléphone")+" le "+recu.date+". Vérifiez avant d’injecter.";
+  const v=(o,k)=>k==="ar"?AR[o.ar]:nb(/^[rh]\d$/.test(k)?o[k[0]][+k[1]]:o[k]);
+  [...champs,["ar","Arrondi"]].forEach(([k,l])=>{
+    if(v(P,k)===v(recu.reg,k))return;
+    const d=document.createElement("div");d.textContent=l+" : ici "+v(P,k)+", reçu "+v(recu.reg,k);$("proto-d").append(d);
+  });
 }
 document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{const v=b.getAttribute("aria-pressed")==="true"?"calc":b.dataset.v;arme="";$("err").textContent="";if(v==="conf")appliquer();if(v==="hist"){liste();etat();sync()}vue(v)});
 $("save").onclick=()=>{
@@ -185,7 +205,6 @@ $("save").onclick=()=>{
   if(arme!==s){arme=s;$("err").textContent="Ces valeurs changent les doses. Touchez à nouveau « Enregistrer » pour confirmer.";return}
   garder(p,"Réglages enregistrés.");
 };
-$("def").onclick=()=>garder(copie(D),"Valeurs de départ rétablies.");
 
 let courant=null,traite="",H=[],lisible=true;
 let S={},enCours=false,statut="";
@@ -208,8 +227,8 @@ async function sync(){
   enCours=true;
   const c=new AbortController(),minuteur=setTimeout(()=>c.abort(),20000);
   try{
-    const ops=lit("file",[]);
-    const r=await fetch(S.url,{method:"POST",body:JSON.stringify({code:S.code,ops}),signal:c.signal});
+    const ops=lit("file",[]),envoi=lit("protoEnvoi",null);
+    const r=await fetch(S.url,{method:"POST",body:JSON.stringify({code:S.code,ops,reg:envoi||undefined}),signal:c.signal});
     const j=await r.json();
     if(!j.ok)statut="Code familial refusé : historique NON partagé.";
     else{
@@ -219,9 +238,20 @@ async function sync(){
       L.sort((a,b)=>(a.ts||0)-(b.ts||0));
       ecrit("historique",L);ecrit("file",reste);
       statut="Synchronisé le "+new Date().toLocaleString("fr-FR")+".";
+      if(!("protocole" in j))statut+=" Script Google pas à jour : les réglages ne sont PAS partagés.";
+      else{
+        const q=j.protocole,att=lit("protoEnvoi",null);
+        if(envoi){
+          if(pareil(att,envoi))localStorage.removeItem("protoEnvoi");
+          else if(j.accepte&&att)ecrit("protoEnvoi",{...att,base:q.v});
+        }
+        if(!q)statut+=" Aucun réglage partagé pour l’instant.";
+        else if(j.accepte||pareil(q.reg,P)){ecrit("protoV",q.v);localStorage.removeItem("protoRecu")}
+        else if(q.v!==lit("protoV",0))ecrit("protoRecu",q);
+      }
     }
   }catch(e){statut=e&&(e.name==="QuotaExceededError"||e.name==="SecurityError")?"Mémoire du téléphone indisponible : l’historique n’est pas à jour.":"Pas de connexion au service : la liste peut être incomplète. (Détail : "+(e&&e.name)+", "+(e&&e.message)+")"}
-  clearTimeout(minuteur);enCours=false;etat();
+  clearTimeout(minuteur);enCours=false;etat();banniere();
   if(!$("v-hist").hidden)liste();
 }
 const enfiler=o=>{ecrit("file",[...lit("file",[]),o]);sync()};
@@ -233,6 +263,17 @@ $("s-ok").onclick=()=>{
   try{ecrit("partage",S)}catch(e){$("s-msg").textContent="Impossible de mémoriser sur ce téléphone.";return}
   $("s-msg").textContent="Connexion en cours…";
   sync().then(()=>$("s-msg").textContent=statut);
+};
+$("proto-oui").onclick=()=>{
+  const q=lit("protoRecu",null);if(!q||!valide(q.reg))return;
+  try{ecrit("reglages",q.reg);ecrit("protoV",q.v);localStorage.removeItem("protoRecu");localStorage.removeItem("protoEnvoi")}
+  catch(e){$("proto-t").textContent="Impossible de mémoriser : réglages NON appliqués.";return}
+  P=q.reg;arme="";appliquer();banniere();
+};
+$("proto-non").onclick=()=>{
+  const q=lit("protoRecu",null);if(!q)return;
+  ecrit("protoV",q.v);localStorage.removeItem("protoRecu");
+  garder(P,"Réglages envoyés.");
 };
 $("s-mod").onclick=()=>{edition=true;$("s-msg").textContent="";partage()};
 partage();
@@ -372,7 +413,7 @@ document.addEventListener("visibilitychange",()=>{
   else if(parti&&Date.now()-parti>600000)raz();else calc();
 });
 setInterval(calc,20000);
-appliquer();vue("calc");raz();sync();
+appliquer();vue("calc");raz();banniere();sync();
 </script>
 </body>
 </html>
