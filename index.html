@@ -25,7 +25,8 @@ input{font-size:2rem;font-weight:700}
 .total b{display:block;font-size:4.2rem;line-height:1.1;color:var(--accent);font-variant-numeric:tabular-nums}
 button{width:100%;margin-top:16px;font:inherit;font-weight:600;padding:12px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink)}
 [hidden]{display:none!important}
-#retour{margin:0 0 8px}
+#retour{display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border-radius:50%;margin:0 0 8px}
+#retour[hidden]{display:none}
 #v-conf input,#v-conf select{font-size:1.1rem}
 .duo{display:flex;gap:8px}.duo>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end}
 #mod{color:var(--accent);font-weight:700}
@@ -75,12 +76,29 @@ header{gap:6px}header h1{font-size:1.2rem}
 #proto{border:3px solid #f0984f;border-radius:14px;padding:12px;margin:0 0 12px}
 #proto p{margin:0 0 6px;font-weight:700}
 #sync-w{border:2px solid #f0984f;border-radius:10px;padding:8px;font-size:.85rem;margin:0 0 10px}
+#r3{margin:10px 0;text-align:center}
+#r3 summary{list-style:none;display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border:2px solid rgba(128,145,170,.45);border-radius:50%;cursor:pointer;margin:0}
+#r3 summary::-webkit-details-marker{display:none}
+#r3[open] summary{background:#f0984f;border-color:#f0984f;color:#111}
+#r3>:not(summary){text-align:left}
+#r3 input,#r3 select{width:100%;box-sizing:border-box;font-size:1.2rem}
+#r3-add{width:auto;margin:6px 0 0;padding:6px 12px;font-size:.85rem}
+#v-expl h2{display:none}
+#r3-boite{border:3px solid #f0984f;border-radius:16px;padding:14px;margin-top:10px}
+#r3-boite h2{margin:0 0 8px}
+#r3-res{text-align:center;margin:14px 0 0}
+#r3-res:empty{display:none}
+#r3-res b{display:block;font-size:2.8rem;line-height:1.2;color:#e8781f}
+#r3-add{display:block;margin-left:auto!important;margin-right:auto!important}
+#r3-add[hidden]{display:none}
+#r3-ok{text-align:center;font-size:1rem;font-weight:700}
+#r3-ok:empty{display:none}
 </style>
 </head>
 <body>
 <main>
-<header><div id="titre"><h1>Dose de NovoRapid</h1><small>Calculateur familial</small></div><button data-v="hist" aria-label="Historique"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></button><button data-v="r3" aria-label="Outils"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M7 21h10M5 6h14"/><path d="M5 6l-3 7a3 3 0 0 0 6 0zM19 6l-3 7a3 3 0 0 0 6 0z"/></svg></button><button data-v="conf" aria-label="Réglages"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.04 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.04H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.56-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1.04-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.04 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.56 1.04H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51.96z"/></svg></button><button data-v="expl" aria-label="Versions">i</button></header>
-<button id="retour" data-v="calc" hidden>Retour à la calculette</button>
+<header><div id="titre"><h1>Dose de NovoRapid</h1><small>Calculateur familial</small></div><button data-v="hist" aria-label="Historique"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></button><button data-v="r3" aria-label="Calculatrice"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 18h.01M12 18h.01M16 18h.01"/></svg></button><button data-v="conf" aria-label="Réglages"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.04 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.04H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.56-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1.04-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.04 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.56 1.04H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51.96z"/></svg></button></header>
+<button id="retour" data-v="calc" hidden aria-label="Retour au calcul de dose" title="Retour au calcul de dose"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
 <div id="proto" role="alert" hidden><p id="proto-t"></p><div id="proto-d"></div><button id="proto-oui">Appliquer les réglages reçus</button><button id="proto-non">Garder les miens et les envoyer à tous</button></div>
 <div id="v-calc"><p id="sync-w" role="alert" hidden></p>
 <label for="repas">Repas</label>
@@ -100,17 +118,18 @@ header{gap:6px}header h1{font-size:1.2rem}
 </section>
 <div id="ask" hidden><div id="q"></div><div class="duo" id="on"><button id="oui">Oui, enregistrer</button><button id="non">Non</button></div></div>
 <button id="raz">Nouveau calcul</button>
+<details id="r3"><summary aria-label="Règle de 3" title="Règle de 3"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M7 21h10M5 6h14"/><path d="M5 6l-3 7a3 3 0 0 0 6 0zM19 6l-3 7a3 3 0 0 0 6 0z"/></svg></summary><div id="r3-boite"><h2>Glucides d’un aliment</h2><label for="r3-choix">Référence</label><select id="r3-choix"><option value="100">Pour 100 g</option><option value="libre">Saisie libre</option></select><input id="r3-p" inputmode="decimal" autocomplete="off" value="100" aria-label="Quantité d’aliment (g)" hidden><div class="duo"><div><label for="r3-g">Glucides réf. (g)</label><input id="r3-g" placeholder="ex. 25" inputmode="decimal" autocomplete="off"></div><div><label for="r3-m">Quantité mangée (g)</label><input id="r3-m" placeholder="ex. 140" inputmode="decimal" autocomplete="off"></div></div><p id="r3-res" role="status"></p><button id="r3-add" type="button" hidden>Ajouter au repas</button><p id="r3-ok" class="note" role="status"></p></div></details>
 </div>
 <div id="v-conf" hidden>
 <div id="champs"></div>
 <details><summary>Partage familial (Firebase Firestore)</summary><p id="s-actif" hidden><b>Partage activé ✓</b> <span id="s-nom-aff"></span> <button id="s-mod">Modifier</button></p><div id="s-form"><label for="s-nom">Prénom sur ce téléphone</label><input id="s-nom" autocomplete="off" placeholder="ex. Maman, Papa..."><label for="s-code">Code famille (le même sur tous les téléphones)</label><input id="s-code" type="password" autocomplete="off" autocapitalize="off"><button id="s-ok">Activer le partage</button><button id="s-out" type="button">Déconnecter ce téléphone</button></div><p class="note" id="s-msg" role="status"></p></details>
-<details><summary>Mode d’emploi &amp; informations médicales</summary><div id="mode"></div></details></div>
-<div id="v-r3" hidden><section class="carte"><h2>Règle de 3 (glucides)</h2><label for="r3-choix">Référence</label><select id="r3-choix"><option value="100">Pour 100 g</option><option value="libre">Saisie libre</option></select><input id="r3-p" inputmode="decimal" autocomplete="off" value="100" aria-label="Quantité d’aliment (g)" hidden><div class="duo"><div><label for="r3-g">Glucides réf. (g)</label><input id="r3-g" placeholder="ex. 25" inputmode="decimal" autocomplete="off"></div><div><label for="r3-m">Quantité mangée (g)</label><input id="r3-m" placeholder="ex. 140" inputmode="decimal" autocomplete="off"></div></div><p id="r3-res" role="status"></p></section>
+<details><summary>Mode d’emploi &amp; informations médicales</summary><div id="mode"></div></details>
+<details><summary>Versions</summary><div id="v-expl"></div></details></div>
+<div id="v-r3" hidden>
 
 <section class="carte"><h2>Calculatrice rapide</h2><output id="k-ecran">0</output><div id="k-pad"><button>C</button><button>⌫</button><button>÷</button><button>×</button><button>7</button><button>8</button><button>9</button><button>−</button><button>4</button><button>5</button><button>6</button><button>+</button><button>1</button><button>2</button><button>3</button><button>=</button><button>0</button><button>,</button></div></section></div>
-<div id="v-expl" hidden></div>
 <div id="v-hist" hidden><button id="exp">Exporter (fichier CSV)</button><p class="note" id="etat" role="status"></p><div id="liste"></div></div>
-<p class="note" style="font-size:.7rem">Version 7.3. Version d’essai, à faire valider par le ou la diabétologue avant toute utilisation réelle.</p>
+<p class="note" style="font-size:.7rem">Version 7.9. Version d’essai, à faire valider par le ou la diabétologue avant toute utilisation réelle.</p>
 </main>
 
 <script>
@@ -121,6 +140,12 @@ let manuel=false,parti=0,arme="";
 const D={r:[4,5,6,5.5],h:[6,11,15,18,22],max:150,tr:50,uc:1,hypo:100,ar:"sup"};
 const N=["Petit déjeuner","Repas du midi","Goûter","Repas du soir"];
 const VERSIONS=[
+ ["7.9","02/01/2027","Retour au calcul de dose par une flèche."],
+ ["7.8","02/01/2027","Dans les réglages, le protocole repas s’ouvre et se ferme comme les autres menus."],
+ ["7.7","02/01/2027","Règle de 3 encadrée, avec le résultat en grand."],
+ ["7.6","02/01/2027","La règle de 3 s’ouvre par une icône en forme de balance."],
+ ["7.5","02/01/2027","Règle de 3 placée en bas de la calculette ; bouton « Ajouter au repas » plus petit."],
+ ["7.4","02/01/2027","Règle de 3 sous les glucides avec « Ajouter au repas » ; versions dans les réglages ; icône « i » supprimée."],
  ["7.3","02/01/2027","Code famille accepté à partir de 4 caractères."],
  ["7.2","02/01/2027","Partage protégé par un code famille, à la place du compte familial."],
  ["7.1","02/01/2027","Partage protégé par un compte familial ; historique fusionné sans effacement ; état de synchronisation affiché ; réglages périmés refusés."],
@@ -156,7 +181,9 @@ try{const q=JSON.parse(localStorage.getItem("reglages"));if(valide(q))P=q}catch(
 const champs=[...N.flatMap((n,i)=>[["h"+i,n+" : début (heure)",P.h[i]],["r"+i,n+" : 1 U pour … g",P.r[i]]]),["h4","Fin du repas du soir (heure)"],["max","Haut de la cible (mg/dL)"],["tr","Taille d’une tranche (mg/dL)"],["uc","Unités par tranche"],["hypo","Hypo en dessous de (mg/dL)"]];
 const inp=(k,l)=>`<input id="c-${k}" inputmode="decimal" aria-label="${l}">`;
 const lab=(k,l)=>`<label for="c-${k}">${l}</label>${inp(k,l)}`;
-$("champs").innerHTML=`<section class="carte"><h2>Protocole repas</h2><p class="note">À modifier uniquement sur consigne du médecin. Avec le partage activé, ils sont proposés à tous les téléphones.</p><div class="grille"><span>Repas</span><span>Début (h)</span><span>1 U / (g)</span>${N.map((n,i)=>`<b>${n}</b>${inp("h"+i,n+" : début, heure")}${inp("r"+i,n+" : grammes pour 1 unité")}`).join("")}<b>Fin du soir</b>${inp("h4","Fin du repas du soir, heure")}<span>24 h max</span></div><h2 style="margin-top:16px">Correction, hypo et arrondi</h2><div class="duo"><div>${lab("max","Cible haute (mg/dL)")}</div><div>${lab("hypo","Seuil hypo (mg/dL)")}</div><div>${lab("tr","Tranche (mg/dL)")}</div><div>${lab("uc","Unités / tranche")}</div></div><label for="c-ar">Arrondi de la dose finale</label><select id="c-ar">${Object.entries(AR).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select><div id="err" role="alert" class="note"></div><button id="save">Enregistrer</button></section>`;
+const ouvert=$("d-proto")?.open;
+  $("champs").innerHTML=`<details id="d-proto"><summary>Protocole repas</summary><p class="note">À modifier uniquement sur consigne du médecin. Avec le partage activé, ils sont proposés à tous les téléphones.</p><div class="grille"><span>Repas</span><span>Début (h)</span><span>1 U / (g)</span>${N.map((n,i)=>`<b>${n}</b>${inp("h"+i,n+" : début, heure")}${inp("r"+i,n+" : grammes pour 1 unité")}`).join("")}<b>Fin du soir</b>${inp("h4","Fin du repas du soir, heure")}<span>24 h max</span></div><h2 style="margin-top:16px">Correction, hypo et arrondi</h2><div class="duo"><div>${lab("max","Cible haute (mg/dL)")}</div><div>${lab("hypo","Seuil hypo (mg/dL)")}</div><div>${lab("tr","Tranche (mg/dL)")}</div><div>${lab("uc","Unités / tranche")}</div></div><label for="c-ar">Arrondi de la dose finale</label><select id="c-ar">${Object.entries(AR).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select><div id="err" role="alert" class="note"></div><button id="save">Enregistrer</button></details>`;
+  $("d-proto").open=!!ouvert;
 const lire=(k)=>k[0]==="r"||k[0]==="h"&&k.length===2?P[k[0]][+k[1]]:P[k];
 function appliquer(){
   R=N.map((n,i)=>({n,d:P.h[i],f:P.h[i+1],r:P.r[i]}));
@@ -174,7 +201,7 @@ function appliquer(){
   manuel=false;calc();
 }
 function vue(v){
-  ["calc","conf","hist","expl","r3"].forEach(x=>$("v-"+x).hidden=x!==v);
+  ["calc","conf","hist","r3"].forEach(x=>$("v-"+x).hidden=x!==v);
   document.querySelectorAll("header [data-v]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));
   $("retour").hidden=v==="calc";
 }
@@ -433,11 +460,24 @@ function regle3(){
   const val=i=>{const t=$(i).value.trim().replace(",",".");return /^\d+(\.\d+)?$/.test(t)?Number(t):NaN};
   const p=val("r3-p"),g=val("r3-g"),m=val("r3-m"),vide=!$("r3-p").value.trim()||!$("r3-g").value.trim()||!$("r3-m").value.trim();
   const t=$("r3-res");
+  $("r3-add").hidden=vide||!(p>0&&g>=0&&g<=p&&m>0&&g>0);
+  if(!vide)$("r3-ok").textContent="";
   if(vide)t.textContent="";
   else if(!(p>0&&g>=0&&g<=p&&m>=0))t.textContent="Vérifiez les valeurs (les glucides ne peuvent pas dépasser le poids).";
   else t.innerHTML="Glucides mangés : <b>"+(g*m/p).toLocaleString("fr-FR",{maximumFractionDigits:1})+" g</b>";
 }
 ["r3-p","r3-g","r3-m"].forEach(i=>$(i).oninput=regle3);
+$("r3-add").onclick=()=>{
+  const val=i=>Number($(i).value.trim().replace(",","."));
+  const ajout=Math.round(val("r3-g")*val("r3-m")/val("r3-p")*10)/10;
+  const avant=$("glu").value.trim().replace(",",".");
+  if(avant&&!/^\d+(\.\d+)?$/.test(avant)){$("r3-ok").textContent="Corrigez d’abord le champ « Glucides du repas ».";return}
+  const total=Math.round((Number(avant)+ajout)*10)/10;
+  $("glu").value=String(total).replace(".",",");
+  // les champs sont vidés pour ne pas ajouter deux fois le même aliment
+  $("r3-g").value=$("r3-m").value="";regle3();calc();
+  $("r3-ok").textContent=nb(ajout)+" g ajoutés. Total du repas : "+nb(total)+" g.";
+};
 $("r3-choix").onchange=()=>{const libre=$("r3-choix").value==="libre";$("r3-p").hidden=!libre;$("r3-p").value=libre?"":"100";regle3()};
 let exp="",fini=false;
 function calcule(e){
@@ -467,7 +507,7 @@ function touche(k){
   $("k-ecran").textContent=(exp||"0").replace(/\./g,",").replace(/^-/,"−");
 }
 document.querySelectorAll("#k-pad button").forEach(b=>b.onclick=()=>touche(b.textContent));
-function raz(){exp="";fini=false;$("k-ecran").textContent="0";$("r3-p").value="100";$("r3-p").hidden=true;$("r3-choix").value="100";$("r3-g").value=$("r3-m").value="";regle3();manuel=false;$("glu").value="";$("gly").value="";calc()}
+function raz(){exp="";fini=false;$("k-ecran").textContent="0";$("r3-p").value="100";$("r3-p").hidden=true;$("r3-choix").value="100";$("r3-g").value=$("r3-m").value="";regle3();$("r3-ok").textContent="";$("r3").open=false;manuel=false;$("glu").value="";$("gly").value="";calc()}
 $("repas").onchange=()=>{manuel=$("repas").value!=="";calc()};
 $("glu").oninput=$("gly").oninput=calc;
 $("raz").onclick=raz;
